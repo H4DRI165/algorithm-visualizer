@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BADGES, earnedBadgeIds } from '../levels/badges'
-import type { LevelDef } from '../levels/types'
-import type { Progress } from '../schemas/progress'
+import { BADGES, earnedBadgeIds } from '../../levels/badges'
+import type { LevelDef } from '../../levels/types'
+import type { Progress } from '../../schemas/progress'
 
 const TOAST_MS = 4000
 

@@ -10,8 +10,8 @@ import {
   type StarRules,
   type Stars,
 } from '../../../game/core/scoring'
-import { isTypingTarget } from '../../../hooks/keyboard'
-import { useGame } from '../../../hooks/useGame'
+import { isTypingTarget } from '../../../hooks/common/keyboard'
+import { useGame } from '../../../hooks/game/useGame'
 import { Board } from '../../board/Board'
 import { CodeView } from '../../code/CodeView'
 import { Feedback } from '../../game/Feedback'
@@ -19,9 +19,9 @@ import { Hud } from '../../game/Hud'
 import { PlayControls } from '../../game/PlayControls'
 import { SplitLayout } from '../../layout/SplitLayout'
 import { WatchScreen } from '../watch/WatchScreen'
-import { useFlashAnchor } from '../../../hooks/useFlashAnchor'
-import { useGameSounds } from '../../../hooks/useGameSounds'
-import { useListing } from '../../../hooks/useListing'
+import { useFlashAnchor } from '../../../hooks/game/useFlashAnchor'
+import { useGameSounds } from '../../../hooks/game/useGameSounds'
+import { useListing } from '../../../hooks/common/useListing'
 import { AboutPanel } from '../../learn/AboutPanel'
 
 export interface GameResult {

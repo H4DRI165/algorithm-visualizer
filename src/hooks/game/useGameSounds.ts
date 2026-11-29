@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { playSound } from '../audio/tone'
+import { playSound } from '../../audio/tone'
 
 interface Result {
   correct: boolean

@@ -9,8 +9,8 @@ import {
   DEFAULT_STAR_RULES,
   type StarRules,
 } from '../../../game/core/scoring'
-import { isTypingTarget } from '../../../hooks/keyboard'
-import { usePredictGame } from '../../../hooks/usePredictGame'
+import { isTypingTarget } from '../../../hooks/common/keyboard'
+import { usePredictGame } from '../../../hooks/game/usePredictGame'
 import { Board } from '../../board/Board'
 import { CodeView } from '../../code/CodeView'
 import { Feedback } from '../../game/Feedback'
@@ -19,8 +19,8 @@ import { PredictCards } from '../../game/PredictCards'
 import { SplitLayout } from '../../layout/SplitLayout'
 import { WatchScreen } from '../watch/WatchScreen'
 import type { GameResult } from '../play/PlayScreen'
-import { useGameSounds } from '../../../hooks/useGameSounds'
-import { useListing } from '../../../hooks/useListing'
+import { useGameSounds } from '../../../hooks/game/useGameSounds'
+import { useListing } from '../../../hooks/common/useListing'
 import { AboutPanel } from '../../learn/AboutPanel'
 
 interface PredictScreenProps {

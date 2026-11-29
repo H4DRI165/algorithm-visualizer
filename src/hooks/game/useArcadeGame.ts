@@ -3,8 +3,8 @@ import {
   bubbleSortAlgorithm,
   getSortingAlgorithm,
   type SortingAlgorithm,
-} from '../algorithms/registry'
-import type { SortStep } from '../algorithms/types'
+} from '../../algorithms/registry'
+import type { SortStep } from '../../algorithms/types'
 import {
   advanceRound,
   arcadeMove,
@@ -14,11 +14,11 @@ import {
   startArcade,
   type ArcadeRound,
   type ArcadeState,
-} from '../game/modes/arcade'
-import { getBoardView } from '../game/views/boardView'
-import type { Rng } from '../game/core/presets'
-import { getFallbackHint, getPrompt } from '../game/views/prompt'
-import type { Move } from '../game/core/types'
+} from '../../game/modes/arcade'
+import { getBoardView } from '../../game/views/boardView'
+import type { Rng } from '../../game/core/presets'
+import { getFallbackHint, getPrompt } from '../../game/views/prompt'
+import type { Move } from '../../game/core/types'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }

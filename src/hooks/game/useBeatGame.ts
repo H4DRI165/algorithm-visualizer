@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer } from 'react'
-import type { SortingAlgorithm } from '../algorithms/registry'
-import type { Order } from '../algorithms/types'
+import type { SortingAlgorithm } from '../../algorithms/registry'
+import type { Order } from '../../algorithms/types'
 import {
   beatReducer,
   countSwaps,
@@ -8,12 +8,12 @@ import {
   extraSwaps,
   getBeatBoxStates,
   type BeatState,
-} from '../game/modes/beatTheAlgorithm'
+} from '../../game/modes/beatTheAlgorithm'
 import {
   DEFAULT_STAR_RULES,
   calculateStars,
   type StarRules,
-} from '../game/core/scoring'
+} from '../../game/core/scoring'
 
 type Action =
   | { type: 'pick'; index: number; order: Order }

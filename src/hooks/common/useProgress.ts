@@ -5,8 +5,8 @@ import {
   recordArcadeScore,
   recordStars,
   saveProgress,
-} from '../levels/progress'
-import type { Progress } from '../schemas/progress'
+} from '../../levels/progress'
+import type { Progress } from '../../schemas/progress'
 
 export function useProgress() {
   const [progress, setProgress] = useState<Progress>(loadProgress)

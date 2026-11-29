@@ -1,7 +1,7 @@
 import type { CodeListing } from '../../code/listing'
 import { lineForAnchor } from '../../code/listing'
 import { tutorNote, type Tutor } from '../../game/views/tutor'
-import { useLanguage } from '../../hooks/useLanguage'
+import { useLanguage } from '../../hooks/common/useLanguage'
 import { CodePanel } from './CodePanel'
 import { VariablesPanel } from './VariablesPanel'
 

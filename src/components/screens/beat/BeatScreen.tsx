@@ -10,11 +10,11 @@ import {
   type StarRules,
   type Stars,
 } from '../../../game/core/scoring'
-import { useBeatGame } from '../../../hooks/useBeatGame'
+import { useBeatGame } from '../../../hooks/game/useBeatGame'
 import { PickBoard } from '../../board/PickBoard'
 import { Feedback } from '../../game/Feedback'
 import { WatchScreen } from '../watch/WatchScreen'
-import { useListing } from '../../../hooks/useListing'
+import { useListing } from '../../../hooks/common/useListing'
 
 interface BeatScreenProps {
   title: string

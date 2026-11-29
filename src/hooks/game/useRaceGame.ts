@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer } from 'react'
-import type { SortingAlgorithm } from '../algorithms/registry'
-import type { Order } from '../algorithms/types'
+import type { SortingAlgorithm } from '../../algorithms/registry'
+import type { Order } from '../../algorithms/types'
 import {
   countWork,
   createRaceState,
@@ -9,9 +9,9 @@ import {
   raceWinner,
   type RaceGuess,
   type RaceState,
-} from '../game/modes/race'
-import { getWatchView } from '../game/views/watchView'
-import { usePlayback } from './usePlayback'
+} from '../../game/modes/race'
+import { getWatchView } from '../../game/views/watchView'
+import { usePlayback } from '../common/usePlayback'
 
 type Action =
   { type: 'guess'; guess: RaceGuess; winner: RaceGuess } | { type: 'restart' }

@@ -1,22 +1,21 @@
 import { useCallback, useMemo, useReducer } from 'react'
-import type { SortingAlgorithm } from '../algorithms/registry'
-import type { Order, SortStep } from '../algorithms/types'
+import type { SortingAlgorithm } from '../../algorithms/registry'
+import type { Order, SortStep } from '../../algorithms/types'
 import {
-  beTheAlgorithmReducer,
-  createInitialState,
-} from '../game/modes/beTheAlgorithm'
-import { getBoardView } from '../game/views/boardView'
-import { getFallbackHint, getPrompt } from '../game/views/prompt'
+  createPredictState,
+  getPredictPrompt,
+  predictReducer,
+} from '../../game/modes/predict'
 import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   calculateStars,
   chargeHint,
   type StarRules,
-} from '../game/core/scoring'
-
-import type { GameState, Move } from '../game/core/types'
-import { getTutor } from '../game/views/tutor'
+} from '../../game/core/scoring'
+import type { GameState, Move } from '../../game/core/types'
+import { getWatchView } from '../../game/views/watchView'
+import { getStepTutor } from '../../game/views/tutor'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }
@@ -26,15 +25,15 @@ type Action =
 function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'move':
-      return beTheAlgorithmReducer(state, action.move, action.steps)
+      return predictReducer(state, action.move, action.steps)
     case 'hint':
       return chargeHint(state)
     case 'restart':
-      return createInitialState(action.steps, action.lives)
+      return createPredictState(action.steps, action.lives)
   }
 }
 
-export function useGame(
+export function usePredictGame(
   algorithm: SortingAlgorithm,
   input: readonly number[],
   order: Order = 'asc',
@@ -47,34 +46,35 @@ export function useGame(
   )
 
   const [state, dispatch] = useReducer(reducer, steps, (s) =>
-    createInitialState(s, lives),
+    createPredictState(s, lives),
   )
 
+  // Show the board AFTER the steps before the cursor, so the next step
+  // (the answer) is never highlighted.
   const view = useMemo(
-    () => getBoardView(input, steps, state.cursor),
+    () => getWatchView(input, steps, state.cursor),
     [input, steps, state.cursor],
   )
 
   const playing = state.status === 'playing'
 
   const prompt = useMemo(
-    () =>
-      playing
-        ? getPrompt(steps, state.cursor, algorithm.compareStyle, order)
-        : null,
-    [playing, steps, state.cursor, algorithm.compareStyle, order],
+    () => (playing ? getPredictPrompt(steps, state.cursor) : null),
+    [playing, steps, state.cursor],
   )
 
-  const current = playing ? steps[state.cursor] : undefined
+  // Highlight the step that just happened, never the one being asked.
+  const shown =
+    playing && state.cursor > 0 ? steps[state.cursor - 1] : undefined
 
-  // After a wrong answer, point at the line that explains the right one.
   const tutor =
     playing && state.lastResult?.correct === false
-      ? getTutor(steps, state.cursor)
+      ? getStepTutor(steps, state.cursor)
       : undefined
 
   const play = useCallback(
-    (move: Move) => dispatch({ type: 'move', move, steps }),
+    (optionId: string) =>
+      dispatch({ type: 'move', move: { type: 'choose', optionId }, steps }),
     [steps],
   )
 
@@ -90,12 +90,10 @@ export function useGame(
     maxLives: lives,
     values: view.values,
     states: view.states,
-    anchor: current?.anchor,
-    vars: current?.vars,
-    ptr: current?.ptr,
+    anchor: shown?.anchor,
+    vars: shown?.vars,
     tutor,
     prompt,
-    hint: getFallbackHint(algorithm.compareStyle, order),
     stars: calculateStars(state.status, state.mistakes, starRules),
     play,
     spendHint,

@@ -15,8 +15,8 @@ import {
   type StarRules,
   type Stars,
 } from '../../../game/core/scoring'
-import { isTypingTarget } from '../../../hooks/keyboard'
-import { useRaceGame } from '../../../hooks/useRaceGame'
+import { isTypingTarget } from '../../../hooks/common/keyboard'
+import { useRaceGame } from '../../../hooks/game/useRaceGame'
 import { Feedback } from '../../game/Feedback'
 import { RacePanel } from '../../game/RacePanel'
 

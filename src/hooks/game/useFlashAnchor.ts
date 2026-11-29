@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { SortStep } from '../algorithms/types'
-import { FLASH_MS, swapAnchorBetween } from '../game/views/flash'
+import type { SortStep } from '../../algorithms/types'
+import { FLASH_MS, swapAnchorBetween } from '../../game/views/flash'
 
 interface Flash {
   anchor: string

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { STORAGE_KEY } from '../levels/progress'
+import { STORAGE_KEY } from '../../levels/progress'
 import { useProgress } from './useProgress'
 
 function stored(): unknown {

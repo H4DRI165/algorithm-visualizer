@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { bubbleSortAlgorithm } from '../algorithms/registry'
-import { setLang } from '../code/language'
+import { bubbleSortAlgorithm } from '../../algorithms/registry'
+import { setLang } from '../../code/language'
 import { useListing } from './useListing'
 
 afterEach(() => setLang('ts'))
