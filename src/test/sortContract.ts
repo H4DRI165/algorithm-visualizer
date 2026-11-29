@@ -15,6 +15,10 @@ export function replay(
 ): number[] {
   const arr = [...input]
   for (const step of steps) {
+    if (step.type === 'write') {
+      arr[step.index] = step.value
+      continue
+    }
     if (step.type !== 'swap') continue
     const [x, y] = step.indices
     const a = arr[x]

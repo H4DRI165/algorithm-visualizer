@@ -20,7 +20,7 @@ export type SortStep = BaseStep &
     | { type: 'sorted'; index: number }
   )
 
-export type CompareStyle = 'swap' | 'smallest'
+export type CompareStyle = 'swap' | 'smallest' | 'merge'
 
 export interface Explanation {
   summary: string
