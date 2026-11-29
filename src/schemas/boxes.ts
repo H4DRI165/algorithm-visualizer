@@ -19,23 +19,3 @@ export function parseBoxValues(input: unknown): number[] {
   const result = BoxValuesSchema.safeParse(input)
   return result.success ? result.data : [...DEFAULT_VALUES]
 }
-
-export type ParseResult =
-  { ok: true; value: number } | { ok: false; error: string }
-
-/** Validate what the player types into one box. */
-export function parseBoxText(text: string): ParseResult {
-  const trimmed = text.trim()
-  if (!/^\d+$/.test(trimmed)) {
-    return { ok: false, error: 'Whole numbers only' }
-  }
-  const result = BoxValueSchema.safeParse(Number(trimmed))
-  if (!result.success) {
-    return { ok: false, error: `Use ${MIN_VALUE} to ${MAX_VALUE}` }
-  }
-  return { ok: true, value: result.data }
-}
-
-export function randomBoxValue(): number {
-  return Math.floor(Math.random() * (MAX_VALUE - MIN_VALUE + 1)) + MIN_VALUE
-}
