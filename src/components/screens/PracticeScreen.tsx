@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   getSortingAlgorithm,
@@ -49,11 +49,42 @@ function createPuzzle(setup: Setup, round: number): Puzzle {
   }
 }
 
-const labelClass = 'flex flex-col gap-1 text-sm text-slate-300'
-const selectClass =
-  'rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-slate-100 focus:outline-2 focus:outline-sky-400'
 const buttonClass =
   'rounded-md border border-slate-600 px-4 py-1 text-sm hover:bg-slate-700 focus:outline-2 focus:outline-sky-400'
+
+interface ChipProps {
+  active: boolean
+  onClick: () => void
+  children: ReactNode
+}
+
+function Chip({ active, onClick, children }: ChipProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-full border px-4 py-1 text-sm focus:outline-2 focus:outline-sky-400 ${
+        active
+          ? 'border-violet-400 bg-violet-600 text-white'
+          : 'border-slate-600 text-slate-200 hover:bg-slate-700'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-col gap-2">
+      <span aria-hidden="true" className="text-sm text-slate-300">
+        {label}
+      </span>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  )
+}
 
 interface PracticeScreenProps {
   onBack: () => void
@@ -62,6 +93,7 @@ interface PracticeScreenProps {
 export function PracticeScreen({ onBack }: PracticeScreenProps) {
   const [puzzle, setPuzzle] = useState(() => createPuzzle(INITIAL_SETUP, 0))
   const [shareMode, setShareMode] = useState<ShareMode>('be-the-algorithm')
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [link, setLink] = useState<string | null>(null)
   // null = not tried yet, true = copied, false = copy it by hand
   const [copied, setCopied] = useState<boolean | null>(null)
@@ -69,6 +101,23 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
   const { setup } = puzzle
   const algorithm =
     getSortingAlgorithm(setup.algorithmId) ?? bubbleSortAlgorithm
+  const presetLabel =
+    PRESETS.find((p) => p.id === setup.preset)?.label ?? setup.preset
+  const summary = [
+    algorithm.name,
+    setup.order === 'asc' ? 'Ascending' : 'Descending',
+    presetLabel,
+    `${setup.size} boxes`,
+  ].join(', ')
+
+  useEffect(() => {
+    if (!sheetOpen) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setSheetOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [sheetOpen])
 
   function update(patch: Partial<Setup>) {
     setPuzzle(createPuzzle({ ...setup, ...patch }, puzzle.round + 1))
@@ -95,7 +144,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
   }
 
   return (
-    <div className="flex w-full flex-col items-center gap-8">
+    <div className="flex w-full flex-col items-center gap-6">
       <div className="flex w-full max-w-5xl justify-start">
         <button type="button" onClick={onBack} className={buttonClass}>
           Back to map
@@ -104,131 +153,25 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
 
       <section
         aria-label="Practice setup"
-        className="flex flex-wrap items-end justify-center gap-4"
+        className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2"
       >
-        <label className={labelClass}>
-          Algorithm
-          <select
-            value={setup.algorithmId}
-            onChange={(e) => update({ algorithmId: e.target.value })}
-            className={selectClass}
-          >
-            {sortingAlgorithms.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className={labelClass}>
-          Order
-          <select
-            value={setup.order}
-            onChange={(e) =>
-              update({ order: e.target.value === 'desc' ? 'desc' : 'asc' })
-            }
-            className={selectClass}
-          >
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
-          </select>
-        </label>
-
-        <label className={labelClass}>
-          Preset
-          <select
-            value={setup.preset}
-            onChange={(e) => {
-              const found = PRESETS.find((p) => p.id === e.target.value)
-              if (found) update({ preset: found.id })
-            }}
-            className={selectClass}
-          >
-            {PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className={labelClass}>
-          Boxes
-          <select
-            value={String(setup.size)}
-            onChange={(e) => update({ size: Number(e.target.value) })}
-            className={selectClass}
-          >
-            {SIZES.map((n) => (
-              <option key={n} value={String(n)}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <button
-          type="button"
-          onClick={() => update({})}
-          className={buttonClass}
-        >
-          New puzzle
-        </button>
-      </section>
-
-      <section
-        aria-label="Share this puzzle"
-        className="flex w-full max-w-3xl flex-col items-center gap-3"
-      >
-        <div className="flex flex-wrap items-end justify-center gap-4">
-          <label className={labelClass}>
-            Challenge mode
-            <select
-              value={shareMode}
-              onChange={(e) => {
-                const found = SHARE_MODES.find((m) => m.id === e.target.value)
-                if (found) {
-                  setShareMode(found.id)
-                  setLink(null)
-                  setCopied(null)
-                }
-              }}
-              className={selectClass}
-            >
-              {SHARE_MODES.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <p className="text-sm text-slate-200">{summary}</p>
+        <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => void shareChallenge()}
+            onClick={() => setSheetOpen(true)}
             className={buttonClass}
           >
-            Copy challenge link
+            Edit setup
+          </button>
+          <button
+            type="button"
+            onClick={() => update({})}
+            className={buttonClass}
+          >
+            New puzzle
           </button>
         </div>
-
-        {link !== null && (
-          <input
-            type="text"
-            readOnly
-            aria-label="Challenge link"
-            value={link}
-            onFocus={(e) => e.currentTarget.select()}
-            className="w-full rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-sm text-slate-100 focus:outline-2 focus:outline-sky-400"
-          />
-        )}
-        {copied !== null && (
-          <p role="status" className="text-sm text-slate-300">
-            {copied
-              ? 'Link copied to the clipboard.'
-              : 'Copy the link from the box above.'}
-          </p>
-        )}
       </section>
 
       <PlayScreen
@@ -237,7 +180,137 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
         algorithm={algorithm}
         input={puzzle.input}
         order={setup.order}
+        endActions={
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="rounded-lg border-2 border-slate-500 px-6 py-2 font-semibold hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
+          >
+            Share this puzzle
+          </button>
+        }
       />
+
+      {sheetOpen && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setSheetOpen(false)}
+            className="fixed inset-0 z-20 bg-black/50"
+          />
+          <section
+            aria-label="Edit practice setup"
+            className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-h-[85vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-t-2xl border border-slate-600 bg-slate-800 p-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-lg font-semibold">Practice setup</h3>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setSheetOpen(false)}
+                className={buttonClass}
+              >
+                Done
+              </button>
+            </div>
+
+            <Group label="Algorithm">
+              {sortingAlgorithms.map((a) => (
+                <Chip
+                  key={a.id}
+                  active={a.id === setup.algorithmId}
+                  onClick={() => update({ algorithmId: a.id })}
+                >
+                  {a.name}
+                </Chip>
+              ))}
+            </Group>
+
+            <Group label="Order">
+              <Chip
+                active={setup.order === 'asc'}
+                onClick={() => update({ order: 'asc' })}
+              >
+                Ascending
+              </Chip>
+              <Chip
+                active={setup.order === 'desc'}
+                onClick={() => update({ order: 'desc' })}
+              >
+                Descending
+              </Chip>
+            </Group>
+
+            <Group label="Starting shape">
+              {PRESETS.map((p) => (
+                <Chip
+                  key={p.id}
+                  active={p.id === setup.preset}
+                  onClick={() => update({ preset: p.id })}
+                >
+                  {p.label}
+                </Chip>
+              ))}
+            </Group>
+
+            <Group label="Box count">
+              {SIZES.map((n) => (
+                <Chip
+                  key={n}
+                  active={n === setup.size}
+                  onClick={() => update({ size: n })}
+                >
+                  {String(n)}
+                </Chip>
+              ))}
+            </Group>
+
+            <hr className="border-slate-700" />
+
+            <Group label="Challenge mode">
+              {SHARE_MODES.map((m) => (
+                <Chip
+                  key={m.id}
+                  active={m.id === shareMode}
+                  onClick={() => {
+                    setShareMode(m.id)
+                    setLink(null)
+                    setCopied(null)
+                  }}
+                >
+                  {m.label}
+                </Chip>
+              ))}
+            </Group>
+
+            <button
+              type="button"
+              onClick={() => void shareChallenge()}
+              className={buttonClass}
+            >
+              Copy challenge link
+            </button>
+
+            {link !== null && (
+              <input
+                type="text"
+                readOnly
+                aria-label="Challenge link"
+                value={link}
+                onFocus={(e) => e.currentTarget.select()}
+                className="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100 focus:outline-2 focus:outline-sky-400"
+              />
+            )}
+            {copied !== null && (
+              <p role="status" className="text-sm text-slate-300">
+                {copied
+                  ? 'Link copied to the clipboard.'
+                  : 'Copy the link from the box above.'}
+              </p>
+            )}
+          </section>
+        </>
+      )}
     </div>
   )
 }
