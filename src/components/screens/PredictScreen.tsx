@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
@@ -20,8 +26,6 @@ import { SplitLayout } from '../layout/SplitLayout'
 import { WatchScreen } from './WatchScreen'
 import type { GameResult } from './PlayScreen'
 import { useGameSounds } from '../../hooks/useGameSounds'
-import { useListing } from '../../hooks/useListing'
-import { AboutPanel } from '../learn/AboutPanel'
 
 interface PredictScreenProps {
   title: string
@@ -52,7 +56,7 @@ export function PredictScreen({
   useGameSounds(state.lastResult, state.status)
   const playing = state.status === 'playing'
   const options = prompt?.options
-  const listing = useListing(algorithm, order)
+  const listing = useMemo(() => algorithm.listing(order), [algorithm, order])
 
   const { status, score } = state
   const { stars } = game
@@ -114,6 +118,7 @@ export function PredictScreen({
         score={state.score}
         streak={state.streak}
         mistakes={state.mistakes}
+        onHint={playing ? openHint : undefined}
       />
 
       <SplitLayout
@@ -121,17 +126,15 @@ export function PredictScreen({
           <>
             <Board values={game.values} states={game.states} />
 
+            <Feedback result={state.lastResult} fallback={START_HINT} />
+
             {playing ? (
               prompt && (
                 <>
-                  <p className="text-center text-slate-300">
+                  <p className="text-center text-lg text-slate-100">
                     {prompt.question}
                   </p>
-                  <PredictCards
-                    options={prompt.options}
-                    onChoose={play}
-                    onHint={openHint}
-                  />
+                  <PredictCards options={prompt.options} onChoose={play} />
                 </>
               )
             ) : (
@@ -166,15 +169,18 @@ export function PredictScreen({
                 </div>
               </div>
             )}
-
-            <Feedback result={state.lastResult} fallback={START_HINT} />
           </>
         }
         code={
-          <CodeView listing={listing} anchor={game.anchor} vars={game.vars} />
+          <CodeView
+            listing={listing}
+            anchor={game.anchor}
+            vars={game.vars}
+            tutor={game.tutor}
+            collapseOnSmall
+          />
         }
       />
-      <AboutPanel algorithm={algorithm} />
     </section>
   )
 }

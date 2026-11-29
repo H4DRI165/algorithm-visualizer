@@ -4,7 +4,16 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 import { STORAGE_KEY } from './levels/progress'
 
-async function perfectLevelOne(user: ReturnType<typeof userEvent.setup>) {
+type User = ReturnType<typeof userEvent.setup>
+
+async function openLevel(user: User, n: number) {
+  await user.click(
+    screen.getByRole('button', { name: new RegExp(`^Level ${n}:`) }),
+  )
+  await user.click(screen.getByRole('button', { name: 'Play' }))
+}
+
+async function perfectLevelOne(user: User) {
   // [3, 1, 2] with bubble sort: swap, swap, keep.
   await user.click(screen.getByRole('button', { name: /^swap/i }))
   await user.click(screen.getByRole('button', { name: /^swap/i }))
@@ -32,7 +41,7 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /^Level 1:/ }))
+    await openLevel(user, 1)
     expect(
       screen.getByRole('heading', { name: 'Level 1: First Steps' }),
     ).toBeInTheDocument()
@@ -50,10 +59,22 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows a toast when a badge is unlocked', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await openLevel(user, 1)
+    expect(screen.queryByRole('status')).toBeNull()
+
+    await perfectLevelOne(user)
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Badge unlocked: First Win, Perfect Run',
+    )
+  })
+
   it('the map remembers the stars and unlocks level 2', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: /^Level 1:/ }))
+    await openLevel(user, 1)
     await perfectLevelOne(user)
     await user.click(screen.getByRole('button', { name: 'Back to map' }))
 
@@ -68,7 +89,7 @@ describe('App', () => {
   it('a lost level saves nothing and offers no next level', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: /^Level 1:/ }))
+    await openLevel(user, 1)
 
     // The first answer is "swap", so "keep" three times loses all 3 lives.
     for (let i = 0; i < 3; i++) {
@@ -109,7 +130,7 @@ describe('App', () => {
   it('resetting progress locks the levels again', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: /^Level 1:/ }))
+    await openLevel(user, 1)
     await perfectLevelOne(user)
     await user.click(screen.getByRole('button', { name: 'Back to map' }))
 

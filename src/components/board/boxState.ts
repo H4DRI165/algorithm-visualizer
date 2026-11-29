@@ -9,9 +9,23 @@ export const BOX_STATE_LABELS: Record<BoxState, string> = {
 }
 
 export const BOX_STATE_CLASSES: Record<BoxState, string> = {
-  idle: 'border-slate-600 bg-slate-800 text-slate-100',
-  comparing: 'border-amber-400 bg-amber-500/20 text-amber-100',
-  swapping: 'border-rose-400 bg-rose-500/20 text-rose-100',
-  sorted: 'border-emerald-400 bg-emerald-500/20 text-emerald-100',
-  selected: 'border-sky-400 bg-sky-500/20 text-sky-100',
+  idle: 'border-slate-500 bg-slate-700 text-slate-100',
+  comparing:
+    'border-amber-300 bg-amber-400 text-slate-900 ring-4 ring-amber-400/30',
+  swapping:
+    'border-amber-300 bg-amber-400 text-slate-900 ring-4 ring-amber-400/30',
+  sorted: 'border-slate-700 bg-slate-800/60 text-slate-400',
+  selected:
+    'border-sky-300 bg-slate-700 text-sky-100 ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-900',
+}
+
+export function boxCaption(state: BoxState): string {
+  if (state === 'idle') return ''
+  if (state === 'sorted') return '✓ sorted'
+  return BOX_STATE_LABELS[state]
+}
+
+/** Taller box = bigger number, so order is visible without reading digits. */
+export function boxHeight(value: number): number {
+  return Math.round(56 + value * 0.9)
 }

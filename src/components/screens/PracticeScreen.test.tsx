@@ -7,21 +7,59 @@ function setup() {
   const user = userEvent.setup()
   const onBack = vi.fn()
   render(<PracticeScreen onBack={onBack} />)
-  return { user, onBack }
+  const openSheet = () =>
+    user.click(screen.getByRole('button', { name: 'Edit setup' }))
+  const chip = (group: string, name: string) =>
+    within(screen.getByRole('group', { name: group })).getByRole('button', {
+      name,
+    })
+  return { user, onBack, openSheet, chip }
 }
 
 describe('PracticeScreen', () => {
-  it('starts with bubble sort controls', () => {
+  it('starts with the game and a one-line summary, and the setup is hidden', () => {
     setup()
     expect(screen.getByRole('button', { name: /^swap/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^keep/i })).toBeInTheDocument()
+    expect(screen.getByLabelText('Practice setup')).toHaveTextContent(
+      'Bubble Sort, Ascending, Random, 5 boxes',
+    )
+    expect(
+      screen.queryByRole('region', { name: 'Edit practice setup' }),
+    ).toBeNull()
   })
 
-  it('switching to selection sort changes the question and the code', async () => {
-    const { user } = setup()
-    await user.selectOptions(
-      screen.getByLabelText('Algorithm'),
-      'selection-sort',
+  it('Edit setup opens the sheet and Done closes it', async () => {
+    const { user, openSheet } = setup()
+    await openSheet()
+    expect(
+      screen.getByRole('region', { name: 'Edit practice setup' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    expect(
+      screen.queryByRole('region', { name: 'Edit practice setup' }),
+    ).toBeNull()
+  })
+
+  it('Escape closes the sheet', async () => {
+    const { user, openSheet } = setup()
+    await openSheet()
+    await user.keyboard('{Escape}')
+    expect(
+      screen.queryByRole('region', { name: 'Edit practice setup' }),
+    ).toBeNull()
+  })
+
+  it('choosing selection sort changes the summary, question and code', async () => {
+    const { user, openSheet, chip } = setup()
+    await openSheet()
+    await user.click(chip('Algorithm', 'Selection Sort'))
+    expect(chip('Algorithm', 'Selection Sort')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByLabelText('Practice setup')).toHaveTextContent(
+      'Selection Sort',
     )
     expect(
       screen.getByRole('button', { name: /new smallest/i }),
@@ -29,20 +67,31 @@ describe('PracticeScreen', () => {
     expect(screen.getByText(/function selectionSort/)).toBeInTheDocument()
   })
 
-  it('switching to descending flips the comparison in the code', async () => {
-    const { user } = setup()
-    await user.selectOptions(screen.getByLabelText('Order'), 'desc')
+  it('choosing descending flips the comparison in the code', async () => {
+    const { user, openSheet, chip } = setup()
+    await openSheet()
+    await user.click(chip('Order', 'Descending'))
     expect(screen.getByText(/arr\[j\] < arr\[j \+ 1\]/)).toBeInTheDocument()
   })
 
-  it('the box count follows the Boxes setting', async () => {
-    const { user } = setup()
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Boxes' }),
-      '8',
-    )
+  it('the box count follows the chosen size', async () => {
+    const { user, openSheet, chip } = setup()
+    await openSheet()
+    await user.click(chip('Box count', '8'))
     const board = screen.getByRole('list', { name: 'Boxes' })
     expect(within(board).getAllByRole('listitem')).toHaveLength(8)
+    expect(screen.getByLabelText('Practice setup')).toHaveTextContent('8 boxes')
+  })
+
+  it('New puzzle keeps the setup and restarts the game', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: /^swap/i }))
+    expect(screen.getByLabelText('Game stats')).toHaveTextContent('Streak')
+    await user.click(screen.getByRole('button', { name: 'New puzzle' }))
+    expect(screen.getByLabelText('Game stats')).toHaveTextContent('Score 0')
+    expect(screen.getByLabelText('Practice setup')).toHaveTextContent(
+      'Bubble Sort, Ascending, Random, 5 boxes',
+    )
   })
 
   it('the back button leaves practice', async () => {
@@ -52,8 +101,9 @@ describe('PracticeScreen', () => {
   })
 
   it('builds a challenge link for the current puzzle', async () => {
-    const { user } = setup()
-    await user.selectOptions(screen.getByLabelText('Challenge mode'), 'predict')
+    const { user, openSheet, chip } = setup()
+    await openSheet()
+    await user.click(chip('Challenge mode', 'Predict'))
     await user.click(
       screen.getByRole('button', { name: 'Copy challenge link' }),
     )

@@ -1,6 +1,6 @@
 import type { CodeListing } from '../../code/listing'
 import { lineForAnchor } from '../../code/listing'
-import { useLanguage } from '../../hooks/useLanguage'
+import { tutorNote, type Tutor } from '../../game/tutor'
 import { CodePanel } from './CodePanel'
 import { VariablesPanel } from './VariablesPanel'
 
@@ -9,6 +9,9 @@ interface CodeViewProps {
   anchor?: string
   flashAnchor?: string
   vars?: Record<string, number>
+  /** Set after a wrong answer: highlights the line that explains it. */
+  tutor?: Tutor
+  collapseOnSmall?: boolean
 }
 
 export function CodeView({
@@ -16,8 +19,10 @@ export function CodeView({
   anchor,
   flashAnchor,
   vars,
+  tutor,
+  collapseOnSmall,
 }: CodeViewProps) {
-  const [lang, setLang] = useLanguage()
+  const tutorLine = lineForAnchor(listing, tutor?.anchor)
 
   return (
     <div className="flex flex-col gap-4">
@@ -25,9 +30,14 @@ export function CodeView({
         lines={listing.lines}
         activeLine={lineForAnchor(listing, anchor)}
         flashLine={lineForAnchor(listing, flashAnchor)}
-        lang={lang}
-        onLangChange={setLang}
+        tutorLine={tutorLine}
+        collapseOnSmall={collapseOnSmall}
       />
+      {tutor && tutorLine !== undefined && (
+        <p className="rounded-lg border border-rose-400 bg-rose-500/10 px-3 py-2 text-sm text-rose-100">
+          {tutorNote(tutor.kind, tutorLine)}
+        </p>
+      )}
       <VariablesPanel vars={vars} />
     </div>
   )

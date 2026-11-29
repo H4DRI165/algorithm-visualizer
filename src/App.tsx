@@ -6,10 +6,12 @@ import { ChallengeScreen } from './components/screens/ChallengeScreen'
 import { LevelMap } from './components/screens/LevelMap'
 import { LevelScreen } from './components/screens/LevelScreen'
 import { PracticeScreen } from './components/screens/PracticeScreen'
+import { useBadgeToast } from './hooks/useBadgeToast'
 import { useProgress } from './hooks/useProgress'
 import { LEVELS } from './levels/levels'
 import { isUnlocked } from './levels/progress'
 import { parseShareHash, type ShareState } from './schemas/share'
+import { AboutScreen } from './components/screens/AboutScreen'
 
 type Screen =
   | { name: 'map' }
@@ -17,6 +19,7 @@ type Screen =
   | { name: 'arcade' }
   | { name: 'challenge'; share: ShareState }
   | { name: 'level'; levelId: string }
+  | { name: 'about' }
 
 /** A valid shared link opens its challenge. Anything else opens the map. */
 function initialScreen(): Screen {
@@ -29,6 +32,7 @@ function initialScreen(): Screen {
 export default function App() {
   const [screen, setScreen] = useState<Screen>(initialScreen)
   const { progress, record, recordArcade, reset } = useProgress()
+  const badgeToast = useBadgeToast(progress, LEVELS)
 
   const goToMap = () => {
     if (window.location.hash) {
@@ -51,6 +55,8 @@ export default function App() {
     content = <ChallengeScreen share={screen.share} onBack={goToMap} />
   } else if (screen.name === 'practice') {
     content = <PracticeScreen onBack={goToMap} />
+  } else if (screen.name === 'about') {
+    content = <AboutScreen onBack={goToMap} />
   } else if (screen.name === 'arcade') {
     content = (
       <ArcadeScreen
@@ -99,6 +105,16 @@ export default function App() {
       >
         Skip to content
       </a>
+
+      {badgeToast && (
+        <div
+          role="status"
+          className="fixed left-1/2 top-4 z-40 -translate-x-1/2 rounded-full border border-amber-400 bg-slate-800 px-5 py-2 text-sm font-semibold text-amber-200 shadow-lg"
+        >
+          <span aria-hidden="true">🏆 </span>
+          {badgeToast}
+        </div>
+      )}
 
       <div className="flex w-full max-w-5xl items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">Algorithm Visualizer</h1>

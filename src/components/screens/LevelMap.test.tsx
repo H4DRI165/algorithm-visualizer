@@ -24,10 +24,16 @@ function setup(progress = emptyProgress()) {
   return { user, onSelect, onPractice, onArcade, onResetProgress }
 }
 
+function levelItems() {
+  return screen
+    .getByRole('list', { name: 'Levels' })
+    .querySelectorAll(':scope > li')
+}
+
 describe('LevelMap', () => {
-  it('shows every level', () => {
+  it('shows every level as a node on the map', () => {
     setup()
-    expect(within_list().length).toBe(LEVELS.length)
+    expect(levelItems().length).toBe(LEVELS.length)
   })
 
   it('only the first level is open at the start', () => {
@@ -55,15 +61,37 @@ describe('LevelMap', () => {
     expect(screen.getByText(/of 54/)).toHaveTextContent('Stars: 4 of 54')
   })
 
-  it('selecting a level reports its id', async () => {
+  it('tapping a node opens its details, and Play reports the id', async () => {
     const { user, onSelect } = setup()
     await user.click(screen.getByRole('button', { name: /^Level 1:/ }))
+    expect(onSelect).not.toHaveBeenCalled()
+
+    const sheet = screen.getByRole('region', { name: 'Level details' })
+    expect(sheet).toHaveTextContent('First Steps')
+    expect(sheet).toHaveTextContent('Bubble Sort')
+    expect(sheet).toHaveTextContent('3 boxes')
+    expect(sheet).toHaveTextContent('3 lives')
+    expect(sheet).toHaveTextContent('Best: 0 of 3 stars')
+
+    await user.click(screen.getByRole('button', { name: 'Play' }))
     expect(onSelect).toHaveBeenCalledWith('bubble-1')
+  })
+
+  it('the details close with the Close button and with Escape', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: /^Level 1:/ }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('region', { name: 'Level details' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /^Level 1:/ }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'Level details' })).toBeNull()
   })
 
   it('a locked level cannot be selected', async () => {
     const { user, onSelect } = setup()
     await user.click(screen.getByRole('button', { name: /^Level 2:/ }))
+    expect(screen.queryByRole('region', { name: 'Level details' })).toBeNull()
     expect(onSelect).not.toHaveBeenCalled()
   })
 
@@ -109,17 +137,24 @@ describe('LevelMap', () => {
     expect(onResetProgress).not.toHaveBeenCalled()
   })
 
-  it('shows earned and locked badges', () => {
-    setup(recordStars(emptyProgress(), 'bubble-1', 3))
+  it('the trophy room shows earned and locked badges', async () => {
+    const { user } = setup(recordStars(emptyProgress(), 'bubble-1', 3))
+    expect(screen.queryByRole('region', { name: 'Badges' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /^Trophy room/ }))
     const badges = screen.getByRole('region', { name: 'Badges' })
     expect(badges).toHaveTextContent('★ First Win (earned)')
     expect(badges).toHaveTextContent('★ Perfect Run (earned)')
     expect(badges).toHaveTextContent('Race Winner (locked')
+
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('region', { name: 'Badges' })).toBeNull()
+  })
+
+  it('the trophy button tells how many badges are earned', () => {
+    setup(recordStars(emptyProgress(), 'bubble-1', 3))
+    expect(
+      screen.getByRole('button', { name: 'Trophy room, 2 of 7 earned' }),
+    ).toBeInTheDocument()
   })
 })
-
-function within_list() {
-  return screen
-    .getByRole('list', { name: 'Levels' })
-    .querySelectorAll(':scope > li')
-}
