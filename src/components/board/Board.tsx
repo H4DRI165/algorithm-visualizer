@@ -19,11 +19,12 @@ function pointerLabels(
 
 export function Board({ values, states = [], pointers }: BoardProps) {
   const labels = pointerLabels(pointers)
+  const maxValue = Math.max(1, ...values)
   return (
     <div
       role="list"
       aria-label="Boxes"
-      className="flex flex-wrap items-end justify-center gap-3"
+      className="flex items-end justify-center gap-1.5 sm:gap-2"
     >
       {values.map((value, i) => (
         <Box
@@ -32,6 +33,7 @@ export function Board({ values, states = [], pointers }: BoardProps) {
           position={i}
           state={states[i] ?? 'idle'}
           pointer={labels.get(i)?.join(' ')}
+          maxValue={maxValue}
         />
       ))}
     </div>
