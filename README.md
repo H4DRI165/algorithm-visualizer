@@ -3,18 +3,18 @@
 A game for learning how algorithms work. Instead of only watching an animation, you play the algorithm: answer each step, predict what comes next, beat it with fewer swaps, or guess which one wins a race.
 
 > **Status: work in progress.** The sorting part is playable end to end. Merge, quick and heap sort, searching and pathfinding are planned but not built yet. See [Roadmap](#roadmap).
-**Live demo:** [algorithm-visualizer-eight-sand.vercel.app](https://algorithm-visualizer-eight-sand.vercel.app/)
+> **Live demo:** [algorithm-visualizer-eight-sand.vercel.app](https://algorithm-visualizer-eight-sand.vercel.app/)
 
 ## What you can do today
 
 ### Four game modes
 
-| Mode | What you do |
-|---|---|
-| **Be the algorithm** | Answer every step the way the algorithm would: swap or keep, or "new smallest" or keep for selection sort. A wrong answer costs a life. |
-| **Predict** | Pick what the algorithm does next from three options. A wrong answer tells you the correct step. |
-| **Beat the algorithm** | Sort the boxes by swapping any two. Use fewer swaps than the algorithm. |
-| **Race** | Guess which of two algorithms needs fewer operations (comparisons + swaps), then watch them run side by side. A tie can be the right answer. |
+| Mode                   | What you do                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Be the algorithm**   | Answer every step the way the algorithm would: swap or keep, or "new smallest" or keep for selection sort. A wrong answer costs a life.      |
+| **Predict**            | Pick what the algorithm does next from three options. A wrong answer tells you the correct step.                                             |
+| **Beat the algorithm** | Sort the boxes by swapping any two. Use fewer swaps than the algorithm.                                                                      |
+| **Race**               | Guess which of two algorithms needs fewer operations (comparisons + swaps), then watch them run side by side. A tie can be the right answer. |
 
 ### Progress and extras
 
@@ -57,15 +57,15 @@ Then open the address shown in the terminal.
 
 ### Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the dev server |
-| `npm run build` | Type-check and build for production |
-| `npm run preview` | Preview the production build |
-| `npm test` | Run all tests once |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format the code with Prettier |
+| Command                | What it does                            |
+| ---------------------- | --------------------------------------- |
+| `npm run dev`          | Start the dev server                    |
+| `npm run build`        | Type-check and build for production     |
+| `npm run preview`      | Preview the production build            |
+| `npm test`             | Run all tests once                      |
+| `npm run test:watch`   | Run tests in watch mode                 |
+| `npm run lint`         | Run ESLint                              |
+| `npm run format`       | Format the code with Prettier           |
 | `npm run format:check` | Check formatting without changing files |
 
 ## Tech stack
@@ -101,17 +101,17 @@ For the full design, decisions and data model, see [`Algorithm_Visualizer_Projec
 
 ## Roadmap
 
-| Phase | Status |
-|---|---|
-| Sorting: bubble, selection, insertion | Done |
-| Game modes: Be the algorithm, Predict, Beat, Race | Done |
-| Levels, stars, badges, Arcade, Practice, share links | Done |
-| Watch screen, step log, About screens and charts | Done |
-| Code listings in TypeScript, Python and Java | Done |
-| Merge, quick and heap sort, with a call-stack panel | Planned |
-| Searching algorithms | Planned |
-| Pathfinding algorithms | Planned |
-| Release: | Deployed on Vercel | Done |
-| Release polish: demo GIF, security headers (CSP) | Planned |
+| Phase                                                | Status             |
+| ---------------------------------------------------- | ------------------ |
+| Sorting: bubble, selection, insertion                | Done               |
+| Game modes: Be the algorithm, Predict, Beat, Race    | Done               |
+| Levels, stars, badges, Arcade, Practice, share links | Done               |
+| Watch screen, step log, About screens and charts     | Done               |
+| Code listings in TypeScript, Python and Java         | Done               |
+| Merge, quick and heap sort, with a call-stack panel  | Planned            |
+| Searching algorithms                                 | Planned            |
+| Pathfinding algorithms                               | Planned            |
+| Release:                                             | Deployed on Vercel | Done |
+| Release polish: demo GIF, security headers (CSP)     | Planned            |
 
 Also planned: `npm audit` in CI, Dependabot, and a stricter security lint rule set.
