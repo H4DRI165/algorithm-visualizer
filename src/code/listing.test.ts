@@ -29,6 +29,11 @@ const expectations: Record<Lang, Expectations> = {
       swap: '[arr[j - 1], arr[j]] =',
       sorted: 'is now sorted',
     }),
+    'merge-sort': (order) => ({
+      compare: `arr[i] ${asc(order, '<=', '>=')} arr[j]`,
+      write: 'arr[lo + k] = merged[k]',
+      sorted: 'is now sorted',
+    }),
   },
   python: {
     'bubble-sort': (order) => ({
@@ -50,6 +55,11 @@ const expectations: Record<Lang, Expectations> = {
       swap: 'arr[j - 1], arr[j] =',
       sorted: 'is now sorted',
     }),
+    'merge-sort': (order) => ({
+      compare: `if arr[i] ${asc(order, '<=', '>=')} arr[j]:`,
+      write: 'arr[lo + k] = value',
+      sorted: 'is now sorted',
+    }),
   },
   java: {
     'bubble-sort': (order) => ({
@@ -69,6 +79,11 @@ const expectations: Record<Lang, Expectations> = {
       start: 'for (int i = 1',
       compare: `arr[j - 1] ${asc(order, '>', '<')} arr[j]`,
       swap: 'int temp = arr[j];',
+      sorted: 'is now sorted',
+    }),
+    'merge-sort': (order) => ({
+      compare: `if (arr[i] ${asc(order, '<=', '>=')} arr[j])`,
+      write: 'arr[lo + k] = merged[k]',
       sorted: 'is now sorted',
     }),
   },

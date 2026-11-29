@@ -6,6 +6,7 @@ export interface WatchView extends BoardView {
   caption: string
   comparisons: number
   swaps: number
+  writes: number
 }
 
 export const START_CAPTION = 'Press Play or Next to start'
@@ -20,6 +21,7 @@ export function getWatchView(
   const end = Math.min(Math.max(position, 0), steps.length)
   let comparisons = 0
   let swaps = 0
+  let writes = 0
   let min: number | undefined
 
   for (let k = 0; k < end; k++) {
@@ -43,6 +45,7 @@ export function getWatchView(
         min = step.index
         break
       case 'write':
+        writes++
         values[step.index] = step.value
         break
       case 'sorted':
@@ -61,6 +64,8 @@ export function getWatchView(
       states[min] = 'selected'
   } else if (last?.type === 'swap') {
     for (const i of last.indices) states[i] = 'swapping'
+  } else if (last?.type === 'write') {
+    states[last.index] = 'writing'
   }
 
   return {
@@ -69,5 +74,6 @@ export function getWatchView(
     caption: last?.msg ?? START_CAPTION,
     comparisons,
     swaps,
+    writes,
   }
 }

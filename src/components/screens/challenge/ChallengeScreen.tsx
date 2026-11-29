@@ -15,6 +15,10 @@ export function ChallengeScreen({ share, onBack }: ChallengeScreenProps) {
     return <p role="alert">Unknown algorithm: {share.algo}</p>
   }
 
+  if (algorithm.compareStyle === 'merge' && share.mode !== 'predict') {
+    return <p role="alert">{algorithm.name} does not support this mode yet.</p>
+  }
+
   const props = {
     title: `Challenge: ${algorithm.name}`,
     algorithm,

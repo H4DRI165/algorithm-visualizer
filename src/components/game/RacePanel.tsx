@@ -8,7 +8,7 @@ interface RacePanelProps {
 }
 
 export function RacePanel({ name, view, finished }: RacePanelProps) {
-  const operations = view.comparisons + view.swaps
+  const operations = view.comparisons + view.swaps + view.writes
 
   return (
     <section
@@ -26,7 +26,8 @@ export function RacePanel({ name, view, finished }: RacePanelProps) {
       <Board values={view.values} states={view.states} />
       <p className="text-center text-sm text-slate-300">
         Operations <strong>{operations}</strong> ({view.comparisons} comparisons
-        + {view.swaps} swaps)
+        + {view.swaps} swaps
+        {view.writes > 0 && ` + ${view.writes} writes`})
       </p>
     </section>
   )

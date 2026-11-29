@@ -1,4 +1,4 @@
-export type Shape = 'circle' | 'square' | 'triangle'
+export type Shape = 'circle' | 'square' | 'triangle' | 'diamond'
 
 interface Style {
   color: string
@@ -11,6 +11,7 @@ const STYLES: Record<string, Style> = {
   'bubble-sort': { color: '#f472b6', shape: 'circle' },
   'selection-sort': { color: '#38bdf8', shape: 'square' },
   'insertion-sort': { color: '#a78bfa', shape: 'triangle' },
+  'merge-sort': { color: '#34d399', shape: 'diamond' },
 }
 
 const FALLBACK: Style = { color: '#cbd5e1', shape: 'circle' }
