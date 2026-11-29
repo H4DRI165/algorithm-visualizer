@@ -6,7 +6,7 @@ import {
   insertionSortAlgorithm,
   selectionSortAlgorithm,
   type SortingAlgorithm,
-} from '../../algorithms/registry'
+} from '../../../algorithms/registry'
 import { RaceScreen } from './RaceScreen'
 
 function setup(

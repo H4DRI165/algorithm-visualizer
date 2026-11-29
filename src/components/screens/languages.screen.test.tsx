@@ -5,8 +5,8 @@ import { bubbleSortAlgorithm } from '../../algorithms/registry'
 import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
 import { LANG_KEY, setLang } from '../../code/language'
 import { getBubbleSortListing } from '../../code/bubbleSort'
-import { PlayScreen } from './PlayScreen'
-import { WatchScreen } from './WatchScreen'
+import { PlayScreen } from './play/PlayScreen'
+import { WatchScreen } from './watch/WatchScreen'
 
 afterEach(() => setLang('ts'))
 

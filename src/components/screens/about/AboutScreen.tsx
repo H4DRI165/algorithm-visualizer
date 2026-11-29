@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import { sortingAlgorithms } from '../../algorithms/registry'
-import { SCALING_SIZES, scalingSeries, shapeRows } from '../../game/stats'
-import { BarChart } from '../about/BarChart'
-import { DataTable } from '../about/DataTable'
-import { Legend } from '../about/Legend'
-import { LineChart } from '../about/LineChart'
-import { MiniSort } from '../about/MiniSort'
-import { EXPLANATIONS } from '../../algorithms/explanation'
+import { sortingAlgorithms } from '../../../algorithms/registry'
+import { SCALING_SIZES, scalingSeries, shapeRows } from '../../../game/stats'
+import { BarChart } from '../../about/BarChart'
+import { DataTable } from '../../about/DataTable'
+import { Legend } from '../../about/Legend'
+import { LineChart } from '../../about/LineChart'
+import { MiniSort } from '../../about/MiniSort'
+import { EXPLANATIONS } from '../../../algorithms/explanation'
 
 interface AboutScreenProps {
   onBack: () => void

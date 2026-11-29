@@ -1,8 +1,8 @@
-import { getSortingAlgorithm } from '../../algorithms/registry'
-import type { ShareState } from '../../schemas/share'
-import { BeatScreen } from './BeatScreen'
-import { PlayScreen } from './PlayScreen'
-import { PredictScreen } from './PredictScreen'
+import { getSortingAlgorithm } from '../../../algorithms/registry'
+import type { ShareState } from '../../../schemas/share'
+import { BeatScreen } from '../beat/BeatScreen'
+import { PlayScreen } from '../play/PlayScreen'
+import { PredictScreen } from '../predict/PredictScreen'
 
 interface ChallengeScreenProps {
   share: ShareState

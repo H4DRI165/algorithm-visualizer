@@ -2,26 +2,26 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
-} from '../../algorithms/registry'
-import type { Order } from '../../algorithms/types'
+} from '../../../algorithms/registry'
+import type { Order } from '../../../algorithms/types'
 import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   type StarRules,
-} from '../../game/scoring'
-import { isTypingTarget } from '../../hooks/keyboard'
-import { usePredictGame } from '../../hooks/usePredictGame'
-import { Board } from '../board/Board'
-import { CodeView } from '../code/CodeView'
-import { Feedback } from '../game/Feedback'
-import { Hud } from '../game/Hud'
-import { PredictCards } from '../game/PredictCards'
-import { SplitLayout } from '../layout/SplitLayout'
-import { WatchScreen } from './WatchScreen'
-import type { GameResult } from './PlayScreen'
-import { useGameSounds } from '../../hooks/useGameSounds'
-import { useListing } from '../../hooks/useListing'
-import { AboutPanel } from '../learn/AboutPanel'
+} from '../../../game/scoring'
+import { isTypingTarget } from '../../../hooks/keyboard'
+import { usePredictGame } from '../../../hooks/usePredictGame'
+import { Board } from '../../board/Board'
+import { CodeView } from '../../code/CodeView'
+import { Feedback } from '../../game/Feedback'
+import { Hud } from '../../game/Hud'
+import { PredictCards } from '../../game/PredictCards'
+import { SplitLayout } from '../../layout/SplitLayout'
+import { WatchScreen } from '../watch/WatchScreen'
+import type { GameResult } from '../play/PlayScreen'
+import { useGameSounds } from '../../../hooks/useGameSounds'
+import { useListing } from '../../../hooks/useListing'
+import { AboutPanel } from '../../learn/AboutPanel'
 
 interface PredictScreenProps {
   title: string

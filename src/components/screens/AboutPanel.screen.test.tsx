@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { PlayScreen } from './PlayScreen'
-import { PredictScreen } from './PredictScreen'
+import { PlayScreen } from './play/PlayScreen'
+import { PredictScreen } from './predict/PredictScreen'
 
 const input = [2, 1, 3]
 

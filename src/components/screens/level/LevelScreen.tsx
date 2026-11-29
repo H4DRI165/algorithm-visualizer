@@ -1,10 +1,10 @@
 import { useCallback } from 'react'
-import { getSortingAlgorithm } from '../../algorithms/registry'
-import type { LevelDef } from '../../levels/types'
-import { BeatScreen } from './BeatScreen'
-import { PlayScreen } from './PlayScreen'
-import { PredictScreen } from './PredictScreen'
-import { RaceScreen } from './RaceScreen'
+import { getSortingAlgorithm } from '../../../algorithms/registry'
+import type { LevelDef } from '../../../levels/types'
+import { BeatScreen } from '../beat/BeatScreen'
+import { PlayScreen } from '../play/PlayScreen'
+import { PredictScreen } from '../predict/PredictScreen'
+import { RaceScreen } from '../race/RaceScreen'
 
 interface LevelScreenProps {
   level: LevelDef

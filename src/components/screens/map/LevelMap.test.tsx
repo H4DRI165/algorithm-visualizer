@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { LEVELS } from '../../levels/levels'
-import { emptyProgress, recordStars } from '../../levels/progress'
+import { LEVELS } from '../../../levels/levels'
+import { emptyProgress, recordStars } from '../../../levels/progress'
 import { LevelMap } from './LevelMap'
 
 function setup(progress = emptyProgress()) {

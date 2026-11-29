@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { selectionSortAlgorithm } from '../../algorithms/registry'
+import { selectionSortAlgorithm } from '../../../algorithms/registry'
 import { PlayScreen } from './PlayScreen'
 
 // Perfect run for [3, 1, 2]: new smallest, keep, swap, new smallest, swap.

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { getSortingAlgorithm } from '../../algorithms/registry'
-import type { GameMode } from '../../game/types'
-import { BADGES, earnedBadgeIds } from '../../levels/badges'
-import { getStars, isUnlocked, totalStars } from '../../levels/progress'
-import type { LevelDef } from '../../levels/types'
-import type { Progress } from '../../schemas/progress'
+import { getSortingAlgorithm } from '../../../algorithms/registry'
+import type { GameMode } from '../../../game/types'
+import { BADGES, earnedBadgeIds } from '../../../levels/badges'
+import { getStars, isUnlocked, totalStars } from '../../../levels/progress'
+import type { LevelDef } from '../../../levels/types'
+import type { Progress } from '../../../schemas/progress'
 
 interface LevelMapProps {
   levels: readonly LevelDef[]

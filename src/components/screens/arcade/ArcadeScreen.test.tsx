@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { ArcadeRound } from '../../game/arcade'
+import type { ArcadeRound } from '../../../game/arcade'
 import { ArcadeScreen } from './ArcadeScreen'
 
 function seeded(seed: number) {

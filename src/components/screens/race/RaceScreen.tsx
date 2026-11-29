@@ -3,14 +3,22 @@ import {
   bubbleSortAlgorithm,
   selectionSortAlgorithm,
   type SortingAlgorithm,
-} from '../../algorithms/registry'
-import type { Order } from '../../algorithms/types'
-import { RACE_STAR_RULES, raceMessage, type RaceGuess } from '../../game/race'
-import { calculateStars, type StarRules, type Stars } from '../../game/scoring'
-import { isTypingTarget } from '../../hooks/keyboard'
-import { useRaceGame } from '../../hooks/useRaceGame'
-import { Feedback } from '../game/Feedback'
-import { RacePanel } from '../game/RacePanel'
+} from '../../../algorithms/registry'
+import type { Order } from '../../../algorithms/types'
+import {
+  RACE_STAR_RULES,
+  raceMessage,
+  type RaceGuess,
+} from '../../../game/race'
+import {
+  calculateStars,
+  type StarRules,
+  type Stars,
+} from '../../../game/scoring'
+import { isTypingTarget } from '../../../hooks/keyboard'
+import { useRaceGame } from '../../../hooks/useRaceGame'
+import { Feedback } from '../../game/Feedback'
+import { RacePanel } from '../../game/RacePanel'
 
 interface RaceScreenProps {
   title: string

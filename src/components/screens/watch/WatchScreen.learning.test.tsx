@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { bubbleSortAlgorithm } from '../../algorithms/registry'
-import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
-import { getBubbleSortListing } from '../../code/bubbleSort'
+import { bubbleSortAlgorithm } from '../../../algorithms/registry'
+import { bubbleSort } from '../../../algorithms/sorting/bubbleSort'
+import { getBubbleSortListing } from '../../../code/bubbleSort'
 import { WatchScreen } from './WatchScreen'
 
 const input = [2, 1, 3]

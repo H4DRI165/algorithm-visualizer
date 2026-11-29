@@ -2,19 +2,19 @@ import { useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
-} from '../../algorithms/registry'
-import type { Order } from '../../algorithms/types'
-import { resultMessage } from '../../game/beatTheAlgorithm'
+} from '../../../algorithms/registry'
+import type { Order } from '../../../algorithms/types'
+import { resultMessage } from '../../../game/beatTheAlgorithm'
 import {
   DEFAULT_STAR_RULES,
   type StarRules,
   type Stars,
-} from '../../game/scoring'
-import { useBeatGame } from '../../hooks/useBeatGame'
-import { PickBoard } from '../board/PickBoard'
-import { Feedback } from '../game/Feedback'
-import { WatchScreen } from './WatchScreen'
-import { useListing } from '../../hooks/useListing'
+} from '../../../game/scoring'
+import { useBeatGame } from '../../../hooks/useBeatGame'
+import { PickBoard } from '../../board/PickBoard'
+import { Feedback } from '../../game/Feedback'
+import { WatchScreen } from '../watch/WatchScreen'
+import { useListing } from '../../../hooks/useListing'
 
 interface BeatScreenProps {
   title: string

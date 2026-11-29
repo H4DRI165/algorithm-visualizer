@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import { bubbleSort } from '../../../algorithms/sorting/bubbleSort'
 import { WatchScreen } from './WatchScreen'
-import { getBubbleSortListing } from '../../code/bubbleSort'
+import { getBubbleSortListing } from '../../../code/bubbleSort'
 
 // 7 steps for [2, 1, 3]: see watchView.test.ts
 const input = [2, 1, 3]

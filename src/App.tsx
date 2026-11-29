@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { getSortingAlgorithm } from './algorithms/registry'
 import { SoundToggle } from './components/game/SoundToggle'
-import { ArcadeScreen } from './components/screens/ArcadeScreen'
-import { ChallengeScreen } from './components/screens/ChallengeScreen'
-import { LevelMap } from './components/screens/LevelMap'
-import { LevelScreen } from './components/screens/LevelScreen'
-import { PracticeScreen } from './components/screens/PracticeScreen'
+import { ArcadeScreen } from './components/screens/arcade/ArcadeScreen'
+import { ChallengeScreen } from './components/screens/challenge/ChallengeScreen'
+import { LevelMap } from './components/screens/map/LevelMap'
+import { LevelScreen } from './components/screens/level/LevelScreen'
+import { PracticeScreen } from './components/screens/practice/PracticeScreen'
 import { useBadgeToast } from './hooks/useBadgeToast'
 import { useProgress } from './hooks/useProgress'
 import { LEVELS } from './levels/levels'
 import { isUnlocked } from './levels/progress'
 import { parseShareHash, type ShareState } from './schemas/share'
-import { AboutScreen } from './components/screens/AboutScreen'
+import { AboutScreen } from './components/screens/about/AboutScreen'
 
 type Screen =
   | { name: 'map' }

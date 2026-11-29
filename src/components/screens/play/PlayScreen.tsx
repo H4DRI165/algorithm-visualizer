@@ -2,27 +2,27 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
-} from '../../algorithms/registry'
-import type { Order } from '../../algorithms/types'
+} from '../../../algorithms/registry'
+import type { Order } from '../../../algorithms/types'
 import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   type StarRules,
   type Stars,
-} from '../../game/scoring'
-import { isTypingTarget } from '../../hooks/keyboard'
-import { useGame } from '../../hooks/useGame'
-import { Board } from '../board/Board'
-import { CodeView } from '../code/CodeView'
-import { Feedback } from '../game/Feedback'
-import { Hud } from '../game/Hud'
-import { PlayControls } from '../game/PlayControls'
-import { SplitLayout } from '../layout/SplitLayout'
-import { WatchScreen } from './WatchScreen'
-import { useFlashAnchor } from '../../hooks/useFlashAnchor'
-import { useGameSounds } from '../../hooks/useGameSounds'
-import { useListing } from '../../hooks/useListing'
-import { AboutPanel } from '../learn/AboutPanel'
+} from '../../../game/scoring'
+import { isTypingTarget } from '../../../hooks/keyboard'
+import { useGame } from '../../../hooks/useGame'
+import { Board } from '../../board/Board'
+import { CodeView } from '../../code/CodeView'
+import { Feedback } from '../../game/Feedback'
+import { Hud } from '../../game/Hud'
+import { PlayControls } from '../../game/PlayControls'
+import { SplitLayout } from '../../layout/SplitLayout'
+import { WatchScreen } from '../watch/WatchScreen'
+import { useFlashAnchor } from '../../../hooks/useFlashAnchor'
+import { useGameSounds } from '../../../hooks/useGameSounds'
+import { useListing } from '../../../hooks/useListing'
+import { AboutPanel } from '../../learn/AboutPanel'
 
 export interface GameResult {
   stars: Stars
