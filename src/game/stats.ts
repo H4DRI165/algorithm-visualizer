@@ -2,8 +2,9 @@ import type { SortingAlgorithm } from '../algorithms/registry'
 import type { Order } from '../algorithms/types'
 import { PRESETS, makePreset, type PresetId, type Rng } from './presets'
 import { countWork } from './race'
+import { MAX_BOXES } from '../schemas/boxes'
 
-export const SCALING_SIZES: readonly number[] = [3, 4, 5, 6, 7, 8, 9, 10]
+export const SCALING_SIZES: readonly number[] = [5, 10, 20, 30, 40, 50]
 export const SHAPES: readonly PresetId[] = [
   'sorted',
   'nearly-sorted',
@@ -27,7 +28,6 @@ function round1(n: number): number {
   return Math.round(n * 10) / 10
 }
 
-/** Every algorithm sorts the same lists, so the comparison is fair. */
 function sampleInputs(
   preset: PresetId,
   size: number,
@@ -35,6 +35,12 @@ function sampleInputs(
   samples: number,
 ): number[][] {
   const rng = seededRng(size * 97 + preset.length)
+  // Charts go beyond the 10-box game limit. These lists are never played.
+  if (size > MAX_BOXES) {
+    return Array.from({ length: samples }, () =>
+      Array.from({ length: size }, () => 1 + Math.floor(rng() * 999)),
+    )
+  }
   return Array.from({ length: samples }, () =>
     makePreset(preset, size, order, rng),
   )

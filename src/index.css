@@ -25,3 +25,8 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+html {
+  color-scheme: dark;
+  background-color: #0f172a;
+}

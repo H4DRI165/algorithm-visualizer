@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
@@ -26,6 +20,8 @@ import { SplitLayout } from '../layout/SplitLayout'
 import { WatchScreen } from './WatchScreen'
 import type { GameResult } from './PlayScreen'
 import { useGameSounds } from '../../hooks/useGameSounds'
+import { useListing } from '../../hooks/useListing'
+import { AboutPanel } from '../learn/AboutPanel'
 
 interface PredictScreenProps {
   title: string
@@ -56,7 +52,7 @@ export function PredictScreen({
   useGameSounds(state.lastResult, state.status)
   const playing = state.status === 'playing'
   const options = prompt?.options
-  const listing = useMemo(() => algorithm.listing(order), [algorithm, order])
+  const listing = useListing(algorithm, order)
 
   const { status, score } = state
   const { stars } = game
@@ -108,7 +104,7 @@ export function PredictScreen({
   return (
     <section
       aria-label={title}
-      className="flex w-full max-w-5xl flex-col gap-6"
+      className="flex w-full max-w-7xl flex-col gap-6"
     >
       <h2 className="text-xl font-semibold">{title}</h2>
 
@@ -181,6 +177,7 @@ export function PredictScreen({
           />
         }
       />
+      <AboutPanel algorithm={algorithm} />
     </section>
   )
 }

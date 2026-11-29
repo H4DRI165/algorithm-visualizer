@@ -25,7 +25,11 @@ export function boxCaption(state: BoxState): string {
   return BOX_STATE_LABELS[state]
 }
 
-/** Taller box = bigger number, so order is visible without reading digits. */
-export function boxHeight(value: number): number {
-  return Math.round(56 + value * 0.9)
+export const MIN_BOX_HEIGHT = 48
+export const MAX_BOX_HEIGHT = 144
+
+/** Taller box = bigger number, scaled to the biggest box on the board. */
+export function boxHeight(value: number, max: number = 99): number {
+  const ratio = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0
+  return Math.round(MIN_BOX_HEIGHT + ratio * (MAX_BOX_HEIGHT - MIN_BOX_HEIGHT))
 }

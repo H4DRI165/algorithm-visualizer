@@ -19,26 +19,30 @@ export function PickBoard({
   disabled = false,
   onPick,
 }: PickBoardProps) {
+  const maxValue = Math.max(1, ...values)
   return (
     <ul
       aria-label="Boxes"
-      className="flex flex-wrap items-end justify-center gap-3"
+      className="flex items-end justify-center gap-1.5 sm:gap-2"
     >
       {values.map((value, i) => {
         const state = states[i] ?? 'idle'
         const label = BOX_STATE_LABELS[state]
         return (
-          <li key={i} className="flex flex-col items-center gap-1">
+          <li
+            key={i}
+            className="flex min-w-0 max-w-20 flex-1 flex-col items-center gap-1"
+          >
             <button
               type="button"
               disabled={disabled}
-              style={{ height: boxHeight(value) }}
+              style={{ height: boxHeight(value, maxValue) }}
               aria-label={`Box ${i + 1}: ${value}, ${label}`}
               onClick={() => onPick(i)}
-              className={`flex w-16 flex-col items-center justify-center rounded-lg border-2 transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-sky-400 enabled:hover:brightness-125 disabled:cursor-default ${BOX_STATE_CLASSES[state]}`}
+              className={`flex w-full flex-col items-center justify-center rounded-lg border-2 transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-sky-400 enabled:hover:brightness-125 disabled:cursor-default ${BOX_STATE_CLASSES[state]}`}
             >
-              <span className="text-xl font-bold">{value}</span>
-              <span className="h-3 text-[10px] leading-3">
+              <span className="text-lg font-bold sm:text-xl">{value}</span>
+              <span className="h-3 max-w-full truncate px-0.5 text-[9px] leading-3 sm:text-[10px]">
                 {boxCaption(state)}
               </span>
             </button>

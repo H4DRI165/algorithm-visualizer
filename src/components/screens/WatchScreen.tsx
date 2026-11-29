@@ -50,6 +50,11 @@ export function WatchScreen({
     function onKeyDown(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (isTypingTarget(e.target)) return
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.getAttribute('role') === 'tab'
+      )
+        return
       if (e.key === ' ') {
         if (e.target instanceof HTMLButtonElement) return
         e.preventDefault()
@@ -64,7 +69,7 @@ export function WatchScreen({
   return (
     <section
       aria-label={title}
-      className="flex w-full max-w-5xl flex-col gap-6"
+      className="flex w-full max-w-7xl flex-col gap-6"
     >
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold">{title}</h2>
