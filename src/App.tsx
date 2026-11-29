@@ -88,6 +88,7 @@ export default function App() {
         onSelect={(levelId) => setScreen({ name: 'level', levelId })}
         onPractice={() => setScreen({ name: 'practice' })}
         onArcade={() => setScreen({ name: 'arcade' })}
+        onAbout={() => setScreen({ name: 'about' })}
         onResetProgress={reset}
       />
     )

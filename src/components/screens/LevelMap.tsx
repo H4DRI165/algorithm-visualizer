@@ -268,6 +268,32 @@ export function LevelMap({
         </div>
       </div>
 
+      {levels[currentIndex] && (
+        <section
+          aria-label="Up next"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-800 p-4"
+        >
+          <div>
+            <p className="text-xs text-slate-400">
+              {`Up next: level ${currentIndex + 1}`}
+            </p>
+            <h3 className="text-lg font-semibold">
+              {levels[currentIndex]?.title}
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const next = levels[currentIndex]
+              if (next) onSelect(next.id)
+            }}
+            className="rounded-xl border-2 border-violet-400 bg-violet-600 px-6 py-2 font-bold text-white hover:bg-violet-500 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
+          >
+            Continue
+          </button>
+        </section>
+      )}
+
       <p className="text-sm text-slate-400">
         Finish a level to unlock the next one. Fewer mistakes earn more stars.
       </p>
