@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sortingAlgorithms } from '../../algorithms/registry'
+import { swapAlgorithms } from '../../algorithms/registry'
 import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
 import { sortCases } from '../../test/sortContract'
 import type { Order } from '../../algorithms/types'
@@ -156,7 +156,7 @@ describe('getBeatBoxStates', () => {
   })
 })
 
-describe.each(sortingAlgorithms)('perfect beat run: $name', (algorithm) => {
+describe.each(swapAlgorithms)('perfect beat run: $name', (algorithm) => {
   describe.each(['asc', 'desc'] as Order[])('%s', (order) => {
     describe.each(Object.entries(sortCases))('%s', (_name, input) => {
       it('clicking the algorithm swaps wins with the same swap count', () => {
