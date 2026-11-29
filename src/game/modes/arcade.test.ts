@@ -18,16 +18,7 @@ import {
 } from './arcade'
 import { perfectMoves } from '../core/perfectRun'
 import type { Move } from '../core/types'
-
-function seeded(seed: number) {
-  let a = seed
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+import { seededRng } from '../core/stats'
 
 const swap01: Move = { type: 'swap', indices: [0, 1] }
 const keep: Move = { type: 'keep' }
@@ -70,7 +61,7 @@ describe('roundBonus and presetsForRound', () => {
 
 describe('makeRound', () => {
   it('always gives a valid, known, correctly sized round', () => {
-    const rng = seeded(3)
+    const rng = seededRng(3)
     for (let n = 1; n <= 40; n++) {
       const round = makeRound(n, rng)
       expect(round.number).toBe(n)
@@ -82,7 +73,7 @@ describe('makeRound', () => {
   })
 
   it('stays ascending in the first two rounds', () => {
-    const rng = seeded(8)
+    const rng = seededRng(8)
     for (let k = 0; k < 20; k++) {
       expect(makeRound(1, rng).order).toBe('asc')
       expect(makeRound(2, rng).order).toBe('asc')
@@ -90,11 +81,11 @@ describe('makeRound', () => {
   })
 
   it('is deterministic for the same seed', () => {
-    expect(makeRound(6, seeded(42))).toEqual(makeRound(6, seeded(42)))
+    expect(makeRound(6, seededRng(42))).toEqual(makeRound(6, seededRng(42)))
   })
 
   it('every generated round is solvable with a perfect run', () => {
-    const rng = seeded(11)
+    const rng = seededRng(11)
     for (let n = 1; n <= 40; n++) {
       const round = makeRound(n, rng)
       const algorithm = getSortingAlgorithm(round.algorithmId)

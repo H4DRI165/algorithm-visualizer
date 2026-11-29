@@ -3,16 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { ArcadeRound } from '../../../game/modes/arcade'
 import { ArcadeScreen } from './ArcadeScreen'
-
-function seeded(seed: number) {
-  let a = seed
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+import { seededRng } from '../../../game/core/stats'
 
 const FIRST: ArcadeRound = {
   number: 1,
@@ -35,7 +26,7 @@ function setup(
       bestScore={options.bestScore ?? 0}
       onGameOver={onGameOver}
       onBack={options.onBack ?? vi.fn()}
-      rng={seeded(5)}
+      rng={seededRng(5)}
       firstRound={FIRST}
     />,
   )

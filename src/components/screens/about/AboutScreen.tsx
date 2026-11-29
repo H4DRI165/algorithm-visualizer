@@ -10,7 +10,6 @@ import { DataTable } from '../../about/DataTable'
 import { Legend } from '../../about/Legend'
 import { LineChart } from '../../about/LineChart'
 import { MiniSort } from '../../about/MiniSort'
-import { EXPLANATIONS } from '../../../algorithms/explanation'
 
 interface AboutScreenProps {
   onBack: () => void
@@ -56,7 +55,7 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
         className="grid w-full gap-4 md:grid-cols-3"
       >
         {sortingAlgorithms.map((algorithm) => {
-          const text = EXPLANATIONS[algorithm.id]
+          const text = algorithm.explanation
           const c = algorithm.complexity
           return (
             <li
@@ -85,19 +84,17 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
                   </li>
                 ))}
               </ul>
-              {text && (
-                <div className="flex flex-col gap-2 text-sm text-slate-300">
-                  <p>{text.summary}</p>
-                  <p>
-                    <strong className="text-slate-100">Think of it as: </strong>
-                    {text.analogy}
-                  </p>
-                  <p>
-                    <strong className="text-slate-100">Best for: </strong>
-                    {text.whenToUse}
-                  </p>
-                </div>
-              )}
+              <div className="flex flex-col gap-2 text-sm text-slate-300">
+                <p>{text.summary}</p>
+                <p>
+                  <strong className="text-slate-100">Think of it as: </strong>
+                  {text.analogy}
+                </p>
+                <p>
+                  <strong className="text-slate-100">Best for: </strong>
+                  {text.whenToUse}
+                </p>
+              </div>
             </li>
           )
         })}

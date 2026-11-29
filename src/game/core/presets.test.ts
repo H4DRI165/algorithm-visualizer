@@ -3,23 +3,14 @@ import { countInversions } from '../../test/sortContract'
 import type { Order } from '../../algorithms/types'
 import { BoxValuesSchema } from '../../schemas/boxes'
 import { PRESETS, makePreset } from './presets'
-
-function seeded(seed: number) {
-  let a = seed
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+import { seededRng } from './stats'
 
 const orders: Order[] = ['asc', 'desc']
 const sizes = [3, 4, 5, 6, 7, 8, 9, 10]
 
 describe.each(PRESETS)('preset $id', ({ id }) => {
   it.each(orders)('always gives a valid array (%s)', (order) => {
-    const rng = seeded(7)
+    const rng = seededRng(7)
     for (const size of sizes) {
       for (let round = 0; round < 20; round++) {
         const values = makePreset(id, size, order, rng)
@@ -32,7 +23,7 @@ describe.each(PRESETS)('preset $id', ({ id }) => {
 
 describe('preset shapes', () => {
   it.each(orders)('sorted is already in order (%s)', (order) => {
-    const rng = seeded(1)
+    const rng = seededRng(1)
     for (const size of sizes) {
       const values = makePreset('sorted', size, order, rng)
       expect(countInversions(values, order)).toBe(0)
@@ -40,7 +31,7 @@ describe('preset shapes', () => {
   })
 
   it.each(orders)('reversed is the worst case (%s)', (order) => {
-    const rng = seeded(2)
+    const rng = seededRng(2)
     for (const size of sizes) {
       const values = makePreset('reversed', size, order, rng)
       expect(countInversions(values, order)).toBe((size * (size - 1)) / 2)
@@ -48,7 +39,7 @@ describe('preset shapes', () => {
   })
 
   it.each(orders)('nearly-sorted has exactly one inversion (%s)', (order) => {
-    const rng = seeded(3)
+    const rng = seededRng(3)
     for (const size of sizes) {
       for (let round = 0; round < 20; round++) {
         const values = makePreset('nearly-sorted', size, order, rng)
@@ -58,7 +49,7 @@ describe('preset shapes', () => {
   })
 
   it('duplicates always repeats at least one value', () => {
-    const rng = seeded(4)
+    const rng = seededRng(4)
     for (const size of sizes) {
       for (let round = 0; round < 20; round++) {
         const values = makePreset('duplicates', size, 'asc', rng)
