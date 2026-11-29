@@ -16,12 +16,12 @@ interface LevelMapProps {
   onAbout?: () => void
 }
 
-const NODE = 56
-const STEP_X = 130
-const PAD_X = 90
-const BASE_Y = 150
-const WAVE = 50
-const HEIGHT = 290
+const NODE = 64
+const STEP_X = 150
+const PAD_X = 100
+const BASE_Y = 200
+const WAVE = 70
+const HEIGHT = 380
 
 const WORLD_NAMES: Record<string, string> = {
   bubble: 'Bubble Sort',
@@ -136,7 +136,7 @@ export function LevelMap({
   return (
     <section
       aria-label="Level map"
-      className="flex w-full max-w-5xl flex-col gap-4"
+      className="flex w-full max-w-7xl flex-col gap-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Choose a level</h2>
@@ -344,7 +344,7 @@ export function LevelMap({
       {selected && (
         <section
           aria-label="Level details"
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-lg flex-col gap-3 rounded-t-2xl border border-slate-600 bg-slate-800 p-5 shadow-2xl"
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-lg flex-col gap-3 rounded-t-2xl border border-slate-600 bg-slate-800 p-5 shadow-2xl sm:inset-y-0 sm:my-auto sm:h-fit sm:rounded-2xl"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -391,7 +391,7 @@ export function LevelMap({
       {trophiesOpen && (
         <section
           aria-label="Badges"
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-lg flex-col gap-3 rounded-t-2xl border border-slate-600 bg-slate-800 p-5 shadow-2xl"
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-lg flex-col gap-3 rounded-t-2xl border border-slate-600 bg-slate-800 p-5 shadow-2xl sm:inset-y-0 sm:my-auto sm:h-fit sm:rounded-2xl"
         >
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-lg font-semibold">Trophy room</h3>

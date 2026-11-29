@@ -30,7 +30,7 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
   const leaderValue = leader?.values[leader.values.length - 1]
 
   return (
-    <div className="flex w-full max-w-5xl flex-col items-start gap-8">
+    <div className="flex w-full max-w-7xl flex-col items-start gap-8">
       <button
         type="button"
         onClick={onBack}

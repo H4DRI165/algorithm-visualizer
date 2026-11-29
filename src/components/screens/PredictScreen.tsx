@@ -104,7 +104,7 @@ export function PredictScreen({
   return (
     <section
       aria-label={title}
-      className="flex w-full max-w-5xl flex-col gap-6"
+      className="flex w-full max-w-7xl flex-col gap-6"
     >
       <h2 className="text-xl font-semibold">{title}</h2>
 

@@ -117,7 +117,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="flex w-full max-w-5xl items-center justify-between gap-4">
+      <div className="flex w-full max-w-7xl items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">Algorithm Visualizer</h1>
         <SoundToggle />
       </div>

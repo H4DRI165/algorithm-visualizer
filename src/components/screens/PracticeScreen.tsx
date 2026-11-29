@@ -145,7 +145,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
 
   return (
     <div className="flex w-full flex-col items-center gap-6">
-      <div className="flex w-full max-w-5xl justify-start">
+      <div className="flex w-full max-w-7xl justify-start">
         <button type="button" onClick={onBack} className={buttonClass}>
           Back to map
         </button>
@@ -153,7 +153,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
 
       <section
         aria-label="Practice setup"
-        className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2"
+        className="flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2"
       >
         <p className="text-sm text-slate-200">{summary}</p>
         <div className="flex gap-2">
@@ -200,7 +200,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
           />
           <section
             aria-label="Edit practice setup"
-            className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-h-[85vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-t-2xl border border-slate-600 bg-slate-800 p-5 shadow-2xl"
+            className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-h-[85vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-t-2xl border border-slate-600 bg-slate-800 p-5 shadow-2xl sm:inset-y-0 sm:my-auto sm:h-fit sm:rounded-2xl"
           >
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-lg font-semibold">Practice setup</h3>

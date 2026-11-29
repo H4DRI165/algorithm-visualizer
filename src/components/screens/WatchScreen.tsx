@@ -69,7 +69,7 @@ export function WatchScreen({
   return (
     <section
       aria-label={title}
-      className="flex w-full max-w-5xl flex-col gap-6"
+      className="flex w-full max-w-7xl flex-col gap-6"
     >
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold">{title}</h2>

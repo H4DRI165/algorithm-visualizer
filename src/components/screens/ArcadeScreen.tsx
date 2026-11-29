@@ -72,7 +72,7 @@ export function ArcadeScreen({
   const direction = round.order === 'asc' ? 'Ascending' : 'Descending'
 
   return (
-    <div className="flex w-full max-w-5xl flex-col items-start gap-4">
+    <div className="flex w-full max-w-7xl flex-col items-start gap-4">
       <button type="button" onClick={onBack} className={buttonClass}>
         Back to map
       </button>
