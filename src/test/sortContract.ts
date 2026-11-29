@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Order, SortStep } from '../types'
+import type { Order, SortStep } from '../algorithms/types'
 
 export const sortCases: Record<string, number[]> = {
   'minimum size (3)': [9, 2, 5],

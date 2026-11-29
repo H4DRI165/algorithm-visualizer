@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Order } from '../types'
 import { selectionSort } from './selectionSort'
-import { describeSortContract, sortCases } from './sortContract'
+import { describeSortContract, sortCases } from '../../test/sortContract'
 
 describeSortContract('selectionSort', selectionSort)
 

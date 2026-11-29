@@ -3,7 +3,7 @@ import { sortingAlgorithms } from '../algorithms/registry'
 import { bubbleSort } from '../algorithms/sorting/bubbleSort'
 import { insertionSort } from '../algorithms/sorting/insertionSort'
 import { selectionSort } from '../algorithms/sorting/selectionSort'
-import { sortCases } from '../algorithms/sorting/sortContract'
+import { sortCases } from '../test/sortContract'
 import type { Order, SortStep } from '../algorithms/types'
 import {
   OPTION_COUNT,

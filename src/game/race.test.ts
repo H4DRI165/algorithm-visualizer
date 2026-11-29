@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sortingAlgorithms } from '../algorithms/registry'
 import { bubbleSort } from '../algorithms/sorting/bubbleSort'
 import { selectionSort } from '../algorithms/sorting/selectionSort'
-import { sortCases } from '../algorithms/sorting/sortContract'
+import { sortCases } from '../test/sortContract'
 import type { Order } from '../algorithms/types'
 import {
   RACE_STAR_RULES,

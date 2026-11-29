@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countInversions } from '../algorithms/sorting/sortContract'
+import { countInversions } from '../test/sortContract'
 import type { Order } from '../algorithms/types'
 import { BoxValuesSchema } from '../schemas/boxes'
 import { PRESETS, makePreset } from './presets'
