@@ -114,7 +114,7 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
         <LineChart
           sizes={SCALING_SIZES}
           series={series}
-          label="Line chart: average operations for each algorithm from 3 to 10 boxes"
+          label="Line chart: average operations for each algorithm from 5 to 50 boxes"
         />
         {leader && leaderValue !== undefined && (
           <p className="text-sm text-slate-200">
