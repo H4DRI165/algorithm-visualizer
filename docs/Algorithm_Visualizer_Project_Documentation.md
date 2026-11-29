@@ -108,31 +108,34 @@ src/
 ## 7. Data Model (changes from 0.3)
 
 ```ts
-type SortStep = BaseStep & (
-  | { type: 'compare'; indices: [number, number]; keepMsg?: string }
-  | { type: 'swap'; indices: [number, number] }
-  | { type: 'select'; index: number }        // new: selection sort
-  | { type: 'write'; index: number; value: number }
-  | { type: 'sorted'; index: number }
-);
+type SortStep = BaseStep &
+  (
+    | { type: 'compare'; indices: [number, number]; keepMsg?: string }
+    | { type: 'swap'; indices: [number, number] }
+    | { type: 'select'; index: number } // new: selection sort
+    | { type: 'write'; index: number; value: number }
+    | { type: 'sorted'; index: number }
+  )
 
-type CompareStyle = 'swap' | 'smallest';
+type CompareStyle = 'swap' | 'smallest'
 
 interface SortingAlgorithm extends AlgorithmDef<readonly number[], SortStep> {
-  category: 'sorting';
-  compareStyle: CompareStyle;
-  listing: (order: Order, lang?: Lang) => CodeListing;  // replaces `code` record
+  category: 'sorting'
+  compareStyle: CompareStyle
+  listing: (order: Order, lang?: Lang) => CodeListing // replaces `code` record
 }
 
 type Move =
   | { type: 'swap'; indices: [number, number] }
   | { type: 'keep' }
-  | { type: 'select'; index: number }        // new
-  | { type: 'choose'; optionId: string };
+  | { type: 'select'; index: number } // new
+  | { type: 'choose'; optionId: string }
 
-interface LevelDef { /* as 0.3, plus */ rivalId?: string; }  // race only
+interface LevelDef {
+  /* as 0.3, plus */ rivalId?: string
+} // race only
 
-type Rng = () => number;  // injectable randomness for tests
+type Rng = () => number // injectable randomness for tests
 ```
 
 `ShareState` no longer allows `race` (it needs two algorithms). The hash is limited to 200 characters.
@@ -153,23 +156,23 @@ type Rng = () => number;  // injectable randomness for tests
 
 ## 9. Roadmap and Phases
 
-| Phase | Name | Status |
-|---|---|---|
-| 0 to 4 | Setup, algorithm layer, board, engine, first playable | Done |
-| 5 | Playback and Watch | Done |
-| 6 | Code panel, split layout | Done |
-| 7 | More sorts, presets, asc/desc | Done |
-| 8 | Levels and stars | Done |
-| 9 to 11 | Predict, Beat, Race | Done |
-| 12 | Arcade | Done |
-| 13 | Polish (sound, badges, share links, flash, a11y, tutor) | Mostly done (see 17) |
-| 14 | Learning extras (About panel, step log, About screen) | Done |
-| 15 | More languages (Python, Java) | Done |
-| 15b | Restructure and cleanup (folders, test helpers, dead code) | Done |
-| 16 | Merge, quick, heap + call-stack panel | To do |
-| 17 | Searching | To do |
-| 18 | Pathfinding | To do |
-| 19 | Release (README, GIF, deploy, CSP) | Partly done: README and Vercel deploy done. GIF and CSP to do |
+| Phase   | Name                                                       | Status                                                        |
+| ------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| 0 to 4  | Setup, algorithm layer, board, engine, first playable      | Done                                                          |
+| 5       | Playback and Watch                                         | Done                                                          |
+| 6       | Code panel, split layout                                   | Done                                                          |
+| 7       | More sorts, presets, asc/desc                              | Done                                                          |
+| 8       | Levels and stars                                           | Done                                                          |
+| 9 to 11 | Predict, Beat, Race                                        | Done                                                          |
+| 12      | Arcade                                                     | Done                                                          |
+| 13      | Polish (sound, badges, share links, flash, a11y, tutor)    | Mostly done (see 17)                                          |
+| 14      | Learning extras (About panel, step log, About screen)      | Done                                                          |
+| 15      | More languages (Python, Java)                              | Done                                                          |
+| 15b     | Restructure and cleanup (folders, test helpers, dead code) | Done                                                          |
+| 16      | Merge, quick, heap + call-stack panel                      | To do                                                         |
+| 17      | Searching                                                  | To do                                                         |
+| 18      | Pathfinding                                                | To do                                                         |
+| 19      | Release (README, GIF, deploy, CSP)                         | Partly done: README and Vercel deploy done. GIF and CSP to do |
 
 Playable milestone: Phase 4. Game complete: Phase 11.
 
