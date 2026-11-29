@@ -10,6 +10,7 @@ import { useProgress } from './hooks/useProgress'
 import { LEVELS } from './levels/levels'
 import { isUnlocked } from './levels/progress'
 import { parseShareHash, type ShareState } from './schemas/share'
+import { AboutScreen } from './components/screens/AboutScreen'
 
 type Screen =
   | { name: 'map' }
@@ -17,6 +18,7 @@ type Screen =
   | { name: 'arcade' }
   | { name: 'challenge'; share: ShareState }
   | { name: 'level'; levelId: string }
+  | { name: 'about' }
 
 /** A valid shared link opens its challenge. Anything else opens the map. */
 function initialScreen(): Screen {
@@ -51,6 +53,8 @@ export default function App() {
     content = <ChallengeScreen share={screen.share} onBack={goToMap} />
   } else if (screen.name === 'practice') {
     content = <PracticeScreen onBack={goToMap} />
+  } else if (screen.name === 'about') {
+    content = <AboutScreen onBack={goToMap} />
   } else if (screen.name === 'arcade') {
     content = (
       <ArcadeScreen
