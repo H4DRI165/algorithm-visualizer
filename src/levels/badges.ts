@@ -1,4 +1,4 @@
-import type { GameMode } from '../game/types'
+import type { GameMode } from '../game/core/types'
 import type { Progress } from '../schemas/progress'
 import { MAX_STARS } from '../schemas/progress'
 import { getStars } from './progress'

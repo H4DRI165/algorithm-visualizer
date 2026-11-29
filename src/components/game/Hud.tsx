@@ -1,4 +1,4 @@
-import { HINT_COST } from '../../game/scoring'
+import { HINT_COST } from '../../game/core/scoring'
 
 interface HudProps {
   lives: number

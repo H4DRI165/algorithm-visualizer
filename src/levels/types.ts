@@ -1,6 +1,6 @@
 import type { Order } from '../algorithms/types'
-import type { StarRules } from '../game/scoring'
-import type { GameMode } from '../game/types'
+import type { StarRules } from '../game/core/scoring'
+import type { GameMode } from '../game/core/types'
 
 export interface LevelDef {
   id: string

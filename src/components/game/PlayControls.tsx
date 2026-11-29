@@ -1,5 +1,5 @@
-import type { PromptOption } from '../../game/prompt'
-import type { Move } from '../../game/types'
+import type { PromptOption } from '../../game/views/prompt'
+import type { Move } from '../../game/core/types'
 
 interface PlayControlsProps {
   options: readonly PromptOption[]

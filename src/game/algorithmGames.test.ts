@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { sortingAlgorithms } from '../algorithms/registry'
 import { insertionSort } from '../algorithms/sorting/insertionSort'
 import { selectionSort } from '../algorithms/sorting/selectionSort'
-import { sortCases } from '../algorithms/sorting/sortContract'
+import { sortCases } from '../test/sortContract'
 import type { Order, SortStep } from '../algorithms/types'
-import { beTheAlgorithmReducer, createInitialState } from './beTheAlgorithm'
-import { getBoardView } from './boardView'
-import { calculateStars } from './scoring'
-import { perfectMoves } from './perfectRun'
-import type { GameState, Move } from './types'
+import {
+  beTheAlgorithmReducer,
+  createInitialState,
+} from './modes/beTheAlgorithm'
+import { getBoardView } from './views/boardView'
+import { calculateStars } from './core/scoring'
+import { perfectMoves } from './core/perfectRun'
+import type { GameState, Move } from './core/types'
 
 function play(
   state: GameState,

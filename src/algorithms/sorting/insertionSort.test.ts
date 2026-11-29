@@ -5,7 +5,7 @@ import {
   countInversions,
   describeSortContract,
   sortCases,
-} from './sortContract'
+} from '../../test/sortContract'
 
 describeSortContract('insertionSort', insertionSort)
 

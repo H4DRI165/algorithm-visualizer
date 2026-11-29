@@ -1,4 +1,4 @@
-import type { WatchView } from '../../game/watchView'
+import type { WatchView } from '../../game/views/watchView'
 import { Board } from '../board/Board'
 
 interface RacePanelProps {
