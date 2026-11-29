@@ -12,6 +12,38 @@ import { bubbleSort } from './sorting/bubbleSort'
 import { insertionSort } from './sorting/insertionSort'
 import { selectionSort } from './sorting/selectionSort'
 import type { AlgorithmDef, CompareStyle, Order, SortStep } from './types'
+import { getMergeSortListing } from '../code/mergeSort'
+import { getMergeSortJavaListing } from '../code/java/mergeSort'
+import { getMergeSortPythonListing } from '../code/python/mergeSort'
+import { mergeSort } from './sorting/mergeSort'
+
+export const mergeSortAlgorithm: SortingAlgorithm = {
+  id: 'merge-sort',
+  name: 'Merge Sort',
+  category: 'sorting',
+  complexity: {
+    best: 'O(n log n)',
+    average: 'O(n log n)',
+    worst: 'O(n log n)',
+    space: 'O(n)',
+  },
+  // Not swap-based: it compares two heads and writes the merged result back.
+  compareStyle: 'merge',
+  run: mergeSort,
+  listing: listingByLang({
+    ts: getMergeSortListing,
+    python: getMergeSortPythonListing,
+    java: getMergeSortJavaListing,
+  }),
+  explanation: {
+    summary:
+      'Merge sort splits the row in half again and again until every piece has a single box. Then it merges the pieces back together two at a time. To merge, it looks at the first box of each piece, takes the smaller one, and repeats until both pieces are used up.',
+    analogy:
+      'Like two sorted piles of cards: you always take the top card of the pile that has the smaller one, and a new sorted pile grows.',
+    whenToUse:
+      'A good choice for long lists, because it stays fast whatever the starting order. The price is extra memory for the merged pieces.',
+  },
+}
 
 export interface SortingAlgorithm extends AlgorithmDef<
   readonly number[],
@@ -107,7 +139,12 @@ export const sortingAlgorithms: readonly SortingAlgorithm[] = [
   bubbleSortAlgorithm,
   selectionSortAlgorithm,
   insertionSortAlgorithm,
+  mergeSortAlgorithm,
 ]
+
+/** Algorithms the swap-based games (Be the algorithm, Beat) can use. */
+export const swapAlgorithms: readonly SortingAlgorithm[] =
+  sortingAlgorithms.filter((a) => a.compareStyle !== 'merge')
 
 export function getSortingAlgorithm(id: string): SortingAlgorithm | undefined {
   return sortingAlgorithms.find((a) => a.id === id)
