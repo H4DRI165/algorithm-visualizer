@@ -14,11 +14,11 @@ import {
   startArcade,
   type ArcadeRound,
   type ArcadeState,
-} from '../game/arcade'
-import { getBoardView } from '../game/boardView'
-import type { Rng } from '../game/presets'
-import { getFallbackHint, getPrompt } from '../game/prompt'
-import type { Move } from '../game/types'
+} from '../game/modes/arcade'
+import { getBoardView } from '../game/views/boardView'
+import type { Rng } from '../game/core/presets'
+import { getFallbackHint, getPrompt } from '../game/views/prompt'
+import type { Move } from '../game/core/types'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }

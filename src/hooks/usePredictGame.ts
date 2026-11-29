@@ -5,17 +5,17 @@ import {
   createPredictState,
   getPredictPrompt,
   predictReducer,
-} from '../game/predict'
+} from '../game/modes/predict'
 import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   calculateStars,
   chargeHint,
   type StarRules,
-} from '../game/scoring'
-import type { GameState, Move } from '../game/types'
-import { getWatchView } from '../game/watchView'
-import { getStepTutor } from '../game/tutor'
+} from '../game/core/scoring'
+import type { GameState, Move } from '../game/core/types'
+import { getWatchView } from '../game/views/watchView'
+import { getStepTutor } from '../game/views/tutor'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }

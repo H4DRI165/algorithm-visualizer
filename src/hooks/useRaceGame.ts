@@ -9,8 +9,8 @@ import {
   raceWinner,
   type RaceGuess,
   type RaceState,
-} from '../game/race'
-import { getWatchView } from '../game/watchView'
+} from '../game/modes/race'
+import { getWatchView } from '../game/views/watchView'
 import { usePlayback } from './usePlayback'
 
 type Action =

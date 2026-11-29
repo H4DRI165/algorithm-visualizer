@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { getSortingAlgorithm } from '../algorithms/registry'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
-import { BoxValuesSchema } from '../schemas/boxes'
+import { getSortingAlgorithm } from '../../algorithms/registry'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import { BoxValuesSchema } from '../../schemas/boxes'
 import {
   ARCADE_ALGORITHM_IDS,
   MAX_ARCADE_SIZE,
@@ -16,8 +16,8 @@ import {
   startArcade,
   type ArcadeRound,
 } from './arcade'
-import { perfectMoves } from './perfectRun'
-import type { Move } from './types'
+import { perfectMoves } from '../core/perfectRun'
+import type { Move } from '../core/types'
 
 function seeded(seed: number) {
   let a = seed

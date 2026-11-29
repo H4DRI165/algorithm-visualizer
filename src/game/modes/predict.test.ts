@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { sortingAlgorithms } from '../algorithms/registry'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
-import { insertionSort } from '../algorithms/sorting/insertionSort'
-import { selectionSort } from '../algorithms/sorting/selectionSort'
-import { sortCases } from '../test/sortContract'
-import type { Order, SortStep } from '../algorithms/types'
+import { sortingAlgorithms } from '../../algorithms/registry'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import { insertionSort } from '../../algorithms/sorting/insertionSort'
+import { selectionSort } from '../../algorithms/sorting/selectionSort'
+import { sortCases } from '../../test/sortContract'
+import type { Order, SortStep } from '../../algorithms/types'
 import {
   OPTION_COUNT,
   createPredictState,
@@ -14,8 +14,8 @@ import {
   perfectPredictMoves,
   predictReducer,
 } from './predict'
-import { calculateStars } from './scoring'
-import type { GameState, Move } from './types'
+import { calculateStars } from '../core/scoring'
+import type { GameState, Move } from '../core/types'
 
 const choose = (optionId: string): Move => ({ type: 'choose', optionId })
 

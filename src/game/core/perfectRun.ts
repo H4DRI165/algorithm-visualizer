@@ -1,4 +1,4 @@
-import type { SortStep } from '../algorithms/types'
+import type { SortStep } from '../../algorithms/types'
 import type { Move } from './types'
 
 function samePair(a: [number, number], b: [number, number]): boolean {

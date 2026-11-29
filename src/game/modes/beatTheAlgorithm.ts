@@ -1,6 +1,6 @@
-import type { Order, SortStep } from '../algorithms/types'
-import { at, isOutOfOrder } from '../algorithms/utils'
-import type { BoxState } from '../components/board/boxState'
+import type { Order, SortStep } from '../../algorithms/types'
+import { at, isOutOfOrder } from '../../algorithms/utils'
+import type { BoxState } from '../../components/board/boxState'
 
 export interface BeatState {
   values: number[]

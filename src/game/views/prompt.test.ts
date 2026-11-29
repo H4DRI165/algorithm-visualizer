@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
-import { selectionSort } from '../algorithms/sorting/selectionSort'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import { selectionSort } from '../../algorithms/sorting/selectionSort'
 import { getFallbackHint, getPrompt } from './prompt'
 
 // selectionSort([3, 1, 2]) steps:

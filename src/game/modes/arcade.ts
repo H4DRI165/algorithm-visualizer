@@ -1,8 +1,8 @@
-import type { Order, SortStep } from '../algorithms/types'
+import type { Order, SortStep } from '../../algorithms/types'
 import { beTheAlgorithmReducer, createInitialState } from './beTheAlgorithm'
-import { makePreset, type PresetId, type Rng } from './presets'
-import { DEFAULT_LIVES } from './scoring'
-import type { GameState, Move } from './types'
+import { makePreset, type PresetId, type Rng } from '../core/presets'
+import { DEFAULT_LIVES } from '../core/scoring'
+import type { GameState, Move } from '../core/types'
 
 /** Algorithms that Arcade can pick from. Merge/quick/heap come later. */
 export const ARCADE_ALGORITHM_IDS: readonly string[] = [

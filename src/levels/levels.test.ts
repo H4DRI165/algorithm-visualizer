@@ -6,24 +6,24 @@ import {
   createBeatState,
   extraSwaps,
   perfectBeatClicks,
-} from '../game/beatTheAlgorithm'
+} from '../game/modes/beatTheAlgorithm'
 import {
   beTheAlgorithmReducer,
   createInitialState,
-} from '../game/beTheAlgorithm'
-import { perfectMoves } from '../game/perfectRun'
+} from '../game/modes/beTheAlgorithm'
+import { perfectMoves } from '../game/core/perfectRun'
 import {
   createPredictState,
   perfectPredictMoves,
   predictReducer,
-} from '../game/predict'
+} from '../game/modes/predict'
 import {
   countWork,
   createRaceState,
   raceReducer,
   raceWinner,
-} from '../game/race'
-import { calculateStars } from '../game/scoring'
+} from '../game/modes/race'
+import { calculateStars } from '../game/core/scoring'
 import { BoxValuesSchema } from '../schemas/boxes'
 import { LEVELS } from './levels'
 

@@ -1,4 +1,4 @@
-import type { ShapeRow } from '../../game/stats'
+import type { ShapeRow } from '../../game/core/stats'
 import { styleFor } from './palette'
 
 interface BarChartProps {

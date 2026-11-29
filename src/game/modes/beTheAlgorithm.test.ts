@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
-import type { Order, SortStep } from '../algorithms/types'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import type { Order, SortStep } from '../../algorithms/types'
 import {
   beTheAlgorithmReducer,
   createInitialState,
   getExpectedMove,
 } from './beTheAlgorithm'
-import { calculateStars } from './scoring'
-import type { GameState, Move } from './types'
+import { calculateStars } from '../core/scoring'
+import type { GameState, Move } from '../core/types'
 
 // bubbleSort([2, 1, 3]) gives these steps:
 // 0 compare(0,1)  1 swap(0,1)  2 compare(1,2)  3 sorted(2)

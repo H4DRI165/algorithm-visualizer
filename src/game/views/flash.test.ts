@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
-import { selectionSort } from '../algorithms/sorting/selectionSort'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import { selectionSort } from '../../algorithms/sorting/selectionSort'
 import { swapAnchorBetween } from './flash'
 
 // bubbleSort([2, 1, 3]):

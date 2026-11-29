@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getSortingAlgorithm } from '../../../algorithms/registry'
-import type { GameMode } from '../../../game/types'
+import type { GameMode } from '../../../game/core/types'
 import { BADGES, earnedBadgeIds } from '../../../levels/badges'
 import { getStars, isUnlocked, totalStars } from '../../../levels/progress'
 import type { LevelDef } from '../../../levels/types'

@@ -1,4 +1,4 @@
-import type { PredictOption } from '../../game/predict'
+import type { PredictOption } from '../../game/modes/predict'
 
 interface PredictCardsProps {
   options: readonly PredictOption[]

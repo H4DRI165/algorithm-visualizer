@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { sortingAlgorithms } from '../algorithms/registry'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
-import { selectionSort } from '../algorithms/sorting/selectionSort'
-import { sortCases } from '../test/sortContract'
-import type { Order } from '../algorithms/types'
+import { sortingAlgorithms } from '../../algorithms/registry'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import { selectionSort } from '../../algorithms/sorting/selectionSort'
+import { sortCases } from '../../test/sortContract'
+import type { Order } from '../../algorithms/types'
 import {
   RACE_STAR_RULES,
   countWork,
@@ -13,8 +13,8 @@ import {
   raceReducer,
   raceWinner,
 } from './race'
-import { calculateStars } from './scoring'
-import { getWatchView } from './watchView'
+import { calculateStars } from '../core/scoring'
+import { getWatchView } from '../views/watchView'
 
 // bubbleSort([2, 1, 3]):
 // 0 compare  1 swap  2 compare  3 sorted  4 compare  5 sorted  6 sorted

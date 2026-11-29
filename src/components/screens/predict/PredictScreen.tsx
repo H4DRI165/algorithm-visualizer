@@ -8,7 +8,7 @@ import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   type StarRules,
-} from '../../../game/scoring'
+} from '../../../game/core/scoring'
 import { isTypingTarget } from '../../../hooks/keyboard'
 import { usePredictGame } from '../../../hooks/usePredictGame'
 import { Board } from '../../board/Board'

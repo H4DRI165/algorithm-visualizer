@@ -1,4 +1,4 @@
-import type { Series } from '../../game/stats'
+import type { Series } from '../../game/core/stats'
 import { Marker } from './Legend'
 import { styleFor } from './palette'
 

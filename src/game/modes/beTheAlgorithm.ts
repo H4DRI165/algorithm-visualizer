@@ -1,6 +1,6 @@
-import type { SortStep } from '../algorithms/types'
-import { DEFAULT_LIVES, pointsForCorrect } from './scoring'
-import type { GameState, Move } from './types'
+import type { SortStep } from '../../algorithms/types'
+import { DEFAULT_LIVES, pointsForCorrect } from '../core/scoring'
+import type { GameState, Move } from '../core/types'
 
 export type ExpectedMove =
   | { type: 'keep'; msg?: string }

@@ -5,7 +5,7 @@ import {
   sortingAlgorithms,
 } from '../../../algorithms/registry'
 import type { Order } from '../../../algorithms/types'
-import { PRESETS, makePreset, type PresetId } from '../../../game/presets'
+import { PRESETS, makePreset, type PresetId } from '../../../game/core/presets'
 import { MAX_BOXES, MIN_BOXES } from '../../../schemas/boxes'
 import { encodeShare, type ShareMode } from '../../../schemas/share'
 import { PlayScreen } from '../play/PlayScreen'

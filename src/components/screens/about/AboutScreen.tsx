@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
 import { sortingAlgorithms } from '../../../algorithms/registry'
-import { SCALING_SIZES, scalingSeries, shapeRows } from '../../../game/stats'
+import {
+  SCALING_SIZES,
+  scalingSeries,
+  shapeRows,
+} from '../../../game/core/stats'
 import { BarChart } from '../../about/BarChart'
 import { DataTable } from '../../about/DataTable'
 import { Legend } from '../../about/Legend'

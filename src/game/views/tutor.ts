@@ -1,5 +1,5 @@
-import type { SortStep } from '../algorithms/types'
-import { getExpectedMove } from './beTheAlgorithm'
+import type { SortStep } from '../../algorithms/types'
+import { getExpectedMove } from '../modes/beTheAlgorithm'
 
 /** What the missed answer was, so the note can explain the right line. */
 export type TutorKind = 'swap' | 'keep' | 'select' | 'step'

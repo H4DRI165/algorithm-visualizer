@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
 import { START_CAPTION, getWatchView } from './watchView'
 
 // bubbleSort([2, 1, 3]):

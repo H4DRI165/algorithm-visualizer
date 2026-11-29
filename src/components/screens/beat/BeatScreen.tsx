@@ -4,12 +4,12 @@ import {
   type SortingAlgorithm,
 } from '../../../algorithms/registry'
 import type { Order } from '../../../algorithms/types'
-import { resultMessage } from '../../../game/beatTheAlgorithm'
+import { resultMessage } from '../../../game/modes/beatTheAlgorithm'
 import {
   DEFAULT_STAR_RULES,
   type StarRules,
   type Stars,
-} from '../../../game/scoring'
+} from '../../../game/core/scoring'
 import { useBeatGame } from '../../../hooks/useBeatGame'
 import { PickBoard } from '../../board/PickBoard'
 import { Feedback } from '../../game/Feedback'

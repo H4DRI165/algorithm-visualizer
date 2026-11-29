@@ -1,4 +1,4 @@
-import type { SortStep } from '../algorithms/types'
+import type { SortStep } from '../../algorithms/types'
 
 export const FLASH_MS = 700
 

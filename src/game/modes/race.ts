@@ -1,5 +1,5 @@
-import type { SortStep } from '../algorithms/types'
-import { pointsForCorrect, type StarRules } from './scoring'
+import type { SortStep } from '../../algorithms/types'
+import { pointsForCorrect, type StarRules } from '../core/scoring'
 
 export type RaceGuess = 'a' | 'b' | 'tie'
 

@@ -9,12 +9,12 @@ import {
   RACE_STAR_RULES,
   raceMessage,
   type RaceGuess,
-} from '../../../game/race'
+} from '../../../game/modes/race'
 import {
   calculateStars,
   type StarRules,
   type Stars,
-} from '../../../game/scoring'
+} from '../../../game/core/scoring'
 import { isTypingTarget } from '../../../hooks/keyboard'
 import { useRaceGame } from '../../../hooks/useRaceGame'
 import { Feedback } from '../../game/Feedback'

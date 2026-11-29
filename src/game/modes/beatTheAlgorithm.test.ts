@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { sortingAlgorithms } from '../algorithms/registry'
-import { bubbleSort } from '../algorithms/sorting/bubbleSort'
-import { sortCases } from '../test/sortContract'
-import type { Order } from '../algorithms/types'
+import { sortingAlgorithms } from '../../algorithms/registry'
+import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
+import { sortCases } from '../../test/sortContract'
+import type { Order } from '../../algorithms/types'
 import {
   START_MESSAGE,
   beatReducer,

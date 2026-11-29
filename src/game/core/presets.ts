@@ -1,5 +1,5 @@
-import type { Order } from '../algorithms/types'
-import { MAX_BOXES, MAX_VALUE, MIN_BOXES, MIN_VALUE } from '../schemas/boxes'
+import type { Order } from '../../algorithms/types'
+import { MAX_BOXES, MAX_VALUE, MIN_BOXES, MIN_VALUE } from '../../schemas/boxes'
 
 export type Rng = () => number
 

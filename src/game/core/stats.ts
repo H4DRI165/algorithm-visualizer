@@ -1,8 +1,8 @@
-import type { SortingAlgorithm } from '../algorithms/registry'
-import type { Order } from '../algorithms/types'
+import type { SortingAlgorithm } from '../../algorithms/registry'
+import type { Order } from '../../algorithms/types'
 import { PRESETS, makePreset, type PresetId, type Rng } from './presets'
-import { countWork } from './race'
-import { MAX_BOXES } from '../schemas/boxes'
+import { countWork } from '../modes/race'
+import { MAX_BOXES } from '../../schemas/boxes'
 
 export const SCALING_SIZES: readonly number[] = [5, 10, 20, 30, 40, 50]
 export const SHAPES: readonly PresetId[] = [

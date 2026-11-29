@@ -1,5 +1,5 @@
-import type { SortStep } from '../algorithms/types'
-import type { BoxState } from '../components/board/boxState'
+import type { SortStep } from '../../algorithms/types'
+import type { BoxState } from '../../components/board/boxState'
 
 export interface BoardView {
   values: number[]

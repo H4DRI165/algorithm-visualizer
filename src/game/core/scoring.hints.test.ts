@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createInitialState } from './beTheAlgorithm'
+import { createInitialState } from '../modes/beTheAlgorithm'
 import { HINT_COST, chargeHint } from './scoring'
 import type { GameState } from './types'
 

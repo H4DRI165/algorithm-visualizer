@@ -1,5 +1,5 @@
-import type { CompareStyle, Order, SortStep } from '../algorithms/types'
-import type { Move } from './types'
+import type { CompareStyle, Order, SortStep } from '../../algorithms/types'
+import type { Move } from '../core/types'
 
 export interface PromptOption {
   id: 'swap' | 'keep' | 'select'

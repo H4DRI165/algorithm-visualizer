@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { SortingAlgorithm } from '../../algorithms/registry'
 import type { BoxState } from '../board/boxState'
-import { getWatchView } from '../../game/watchView'
+import { getWatchView } from '../../game/views/watchView'
 
 const INPUT = [6, 3, 8, 2, 5, 1, 7]
 const TICK_MS = 450

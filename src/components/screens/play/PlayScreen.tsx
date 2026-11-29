@@ -9,7 +9,7 @@ import {
   DEFAULT_STAR_RULES,
   type StarRules,
   type Stars,
-} from '../../../game/scoring'
+} from '../../../game/core/scoring'
 import { isTypingTarget } from '../../../hooks/keyboard'
 import { useGame } from '../../../hooks/useGame'
 import { Board } from '../../board/Board'

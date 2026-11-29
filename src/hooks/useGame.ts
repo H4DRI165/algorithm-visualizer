@@ -4,19 +4,19 @@ import type { Order, SortStep } from '../algorithms/types'
 import {
   beTheAlgorithmReducer,
   createInitialState,
-} from '../game/beTheAlgorithm'
-import { getBoardView } from '../game/boardView'
-import { getFallbackHint, getPrompt } from '../game/prompt'
+} from '../game/modes/beTheAlgorithm'
+import { getBoardView } from '../game/views/boardView'
+import { getFallbackHint, getPrompt } from '../game/views/prompt'
 import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   calculateStars,
   chargeHint,
   type StarRules,
-} from '../game/scoring'
+} from '../game/core/scoring'
 
-import type { GameState, Move } from '../game/types'
-import { getTutor } from '../game/tutor'
+import type { GameState, Move } from '../game/core/types'
+import { getTutor } from '../game/views/tutor'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }

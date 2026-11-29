@@ -8,12 +8,12 @@ import {
   extraSwaps,
   getBeatBoxStates,
   type BeatState,
-} from '../game/beatTheAlgorithm'
+} from '../game/modes/beatTheAlgorithm'
 import {
   DEFAULT_STAR_RULES,
   calculateStars,
   type StarRules,
-} from '../game/scoring'
+} from '../game/core/scoring'
 
 type Action =
   | { type: 'pick'; index: number; order: Order }
