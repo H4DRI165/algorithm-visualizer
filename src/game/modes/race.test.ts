@@ -15,6 +15,7 @@ import {
 } from './race'
 import { calculateStars } from '../core/scoring'
 import { getWatchView } from '../views/watchView'
+import { mergeSort } from '../../algorithms/sorting/mergeSort'
 
 // bubbleSort([2, 1, 3]):
 // 0 compare  1 swap  2 compare  3 sorted  4 compare  5 sorted  6 sorted
@@ -30,6 +31,11 @@ describe('countWork', () => {
   it('bubble and selection tie on [3, 1, 2]', () => {
     expect(countWork(bubbleSort([3, 1, 2]))).toBe(5)
     expect(countWork(selectionSort([3, 1, 2]))).toBe(5)
+  })
+
+  it('counts writes as work', () => {
+    // 2 merges: 1 compare + 2 writes, then 2 compares + 3 writes.
+    expect(countWork(mergeSort([2, 1, 3]))).toBe(8)
   })
 })
 

@@ -1,4 +1,5 @@
-export type BoxState = 'idle' | 'comparing' | 'swapping' | 'sorted' | 'selected'
+export type BoxState =
+  'idle' | 'comparing' | 'swapping' | 'writing' | 'sorted' | 'selected'
 
 export const BOX_STATE_LABELS: Record<BoxState, string> = {
   idle: 'idle',
@@ -6,6 +7,7 @@ export const BOX_STATE_LABELS: Record<BoxState, string> = {
   swapping: 'swapping',
   sorted: 'sorted',
   selected: 'selected',
+  writing: 'writing',
 }
 
 export const BOX_STATE_CLASSES: Record<BoxState, string> = {
@@ -17,6 +19,8 @@ export const BOX_STATE_CLASSES: Record<BoxState, string> = {
   sorted: 'border-slate-700 bg-slate-800/60 text-slate-400',
   selected:
     'border-sky-300 bg-slate-700 text-sky-100 ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-900',
+  writing:
+    'border-emerald-300 bg-emerald-400 text-slate-900 ring-4 ring-emerald-400/30',
 }
 
 export function boxCaption(state: BoxState): string {

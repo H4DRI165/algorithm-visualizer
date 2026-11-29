@@ -13,9 +13,13 @@ export interface RaceState {
   status: 'guessing' | 'guessed'
 }
 
-/** Operations = comparisons + swaps. Display-only steps do not count. */
+function isWork(type: SortStep['type'] | undefined): boolean {
+  return type === 'compare' || type === 'swap' || type === 'write'
+}
+
+/** Operations = comparisons + swaps + writes. Display-only steps do not count. */
 export function countWork(steps: readonly SortStep[]): number {
-  return steps.filter((s) => s.type === 'compare' || s.type === 'swap').length
+  return steps.filter((s) => isWork(s.type)).length
 }
 
 export function raceWinner(workA: number, workB: number): RaceGuess {
@@ -35,8 +39,7 @@ export function positionForWork(
   if (work >= countWork(steps)) return steps.length
   let seen = 0
   for (let k = 0; k < steps.length; k++) {
-    const type = steps[k]?.type
-    if (type === 'compare' || type === 'swap') seen++
+    if (isWork(steps[k]?.type)) seen++
     if (seen === work) return k + 1
   }
   return steps.length
