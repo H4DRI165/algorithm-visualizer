@@ -40,7 +40,6 @@ export function ArcadeScreen({
   const { state, round, algorithm, status, prompt, play } = game
   const run = state.game
   useGameSounds(run.lastResult, run.status)
-  //const playing = status === 'playing'
   const options = prompt?.options
   const listing = useListing(algorithm, round.order) // ArcadeScreen only
 

@@ -50,6 +50,11 @@ export function WatchScreen({
     function onKeyDown(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (isTypingTarget(e.target)) return
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.getAttribute('role') === 'tab'
+      )
+        return
       if (e.key === ' ') {
         if (e.target instanceof HTMLButtonElement) return
         e.preventDefault()

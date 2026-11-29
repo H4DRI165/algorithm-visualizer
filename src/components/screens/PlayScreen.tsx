@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
@@ -27,6 +21,8 @@ import { SplitLayout } from '../layout/SplitLayout'
 import { WatchScreen } from './WatchScreen'
 import { useFlashAnchor } from '../../hooks/useFlashAnchor'
 import { useGameSounds } from '../../hooks/useGameSounds'
+import { useListing } from '../../hooks/useListing'
+import { AboutPanel } from '../learn/AboutPanel'
 
 export interface GameResult {
   stars: Stars
@@ -60,7 +56,7 @@ export function PlayScreen({
   useGameSounds(state.lastResult, state.status)
   const playing = state.status === 'playing'
   const options = prompt?.options
-  const listing = useMemo(() => algorithm.listing(order), [algorithm, order])
+  const listing = useListing(algorithm, order)
 
   const { status, score } = state
   const { stars } = game
@@ -98,6 +94,7 @@ export function PlayScreen({
         input={input}
         steps={game.steps}
         listing={listing}
+        algorithm={algorithm}
         startAt={watchFrom}
         onClose={() => setWatchFrom(null)}
         closeLabel="Back to game"
@@ -186,6 +183,7 @@ export function PlayScreen({
           />
         }
       />
+      <AboutPanel algorithm={algorithm} />
     </section>
   )
 }
