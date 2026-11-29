@@ -4,14 +4,26 @@ import type { BoxState } from './boxState'
 interface BoardProps {
   values: readonly number[]
   states?: readonly BoxState[]
+  pointers?: Readonly<Record<string, number>>
 }
 
-export function Board({ values, states = [] }: BoardProps) {
+function pointerLabels(
+  pointers: BoardProps['pointers'],
+): Map<number, string[]> {
+  const map = new Map<number, string[]>()
+  for (const [name, index] of Object.entries(pointers ?? {})) {
+    map.set(index, [...(map.get(index) ?? []), name])
+  }
+  return map
+}
+
+export function Board({ values, states = [], pointers }: BoardProps) {
+  const labels = pointerLabels(pointers)
   return (
     <div
       role="list"
       aria-label="Boxes"
-      className="flex flex-wrap justify-center gap-3"
+      className="flex flex-wrap items-end justify-center gap-3"
     >
       {values.map((value, i) => (
         <Box
@@ -19,6 +31,7 @@ export function Board({ values, states = [] }: BoardProps) {
           value={value}
           position={i}
           state={states[i] ?? 'idle'}
+          pointer={labels.get(i)?.join(' ')}
         />
       ))}
     </div>

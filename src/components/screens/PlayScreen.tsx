@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
@@ -21,8 +27,6 @@ import { SplitLayout } from '../layout/SplitLayout'
 import { WatchScreen } from './WatchScreen'
 import { useFlashAnchor } from '../../hooks/useFlashAnchor'
 import { useGameSounds } from '../../hooks/useGameSounds'
-import { AboutPanel } from '../learn/AboutPanel'
-import { useListing } from '../../hooks/useListing'
 
 export interface GameResult {
   stars: Stars
@@ -56,7 +60,7 @@ export function PlayScreen({
   useGameSounds(state.lastResult, state.status)
   const playing = state.status === 'playing'
   const options = prompt?.options
-  const listing = useListing(algorithm, order)
+  const listing = useMemo(() => algorithm.listing(order), [algorithm, order])
 
   const { status, score } = state
   const { stars } = game
@@ -97,7 +101,6 @@ export function PlayScreen({
         startAt={watchFrom}
         onClose={() => setWatchFrom(null)}
         closeLabel="Back to game"
-        algorithm={algorithm}
       />
     )
   }
@@ -115,24 +118,27 @@ export function PlayScreen({
         score={state.score}
         streak={state.streak}
         mistakes={state.mistakes}
+        onHint={playing ? openHint : undefined}
       />
 
       <SplitLayout
         board={
           <>
-            <Board values={game.values} states={game.states} />
+            <Board
+              values={game.values}
+              states={game.states}
+              pointers={game.ptr}
+            />
+
+            <Feedback result={state.lastResult} fallback={game.hint} />
 
             {playing ? (
               prompt && (
                 <>
-                  <p className="text-center text-slate-300">
+                  <p className="text-center text-lg text-slate-100">
                     {prompt.question}
                   </p>
-                  <PlayControls
-                    options={prompt.options}
-                    onChoose={play}
-                    onHint={openHint}
-                  />
+                  <PlayControls options={prompt.options} onChoose={play} />
                 </>
               )
             ) : (
@@ -167,8 +173,6 @@ export function PlayScreen({
                 </div>
               </div>
             )}
-
-            <Feedback result={state.lastResult} fallback={game.hint} />
           </>
         }
         code={
@@ -177,10 +181,11 @@ export function PlayScreen({
             anchor={game.anchor}
             flashAnchor={flashAnchor}
             vars={game.vars}
+            tutor={game.tutor}
+            collapseOnSmall
           />
         }
       />
-      <AboutPanel algorithm={algorithm} />
     </section>
   )
 }

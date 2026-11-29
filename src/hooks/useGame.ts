@@ -14,7 +14,9 @@ import {
   chargeHint,
   type StarRules,
 } from '../game/scoring'
+
 import type { GameState, Move } from '../game/types'
+import { getTutor } from '../game/tutor'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }
@@ -65,6 +67,12 @@ export function useGame(
 
   const current = playing ? steps[state.cursor] : undefined
 
+  // After a wrong answer, point at the line that explains the right one.
+  const tutor =
+    playing && state.lastResult?.correct === false
+      ? getTutor(steps, state.cursor)
+      : undefined
+
   const play = useCallback(
     (move: Move) => dispatch({ type: 'move', move, steps }),
     [steps],
@@ -84,6 +92,8 @@ export function useGame(
     states: view.states,
     anchor: current?.anchor,
     vars: current?.vars,
+    ptr: current?.ptr,
+    tutor,
     prompt,
     hint: getFallbackHint(algorithm.compareStyle, order),
     stars: calculateStars(state.status, state.mistakes, starRules),

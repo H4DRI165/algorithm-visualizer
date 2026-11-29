@@ -15,6 +15,7 @@ import {
 } from '../game/scoring'
 import type { GameState, Move } from '../game/types'
 import { getWatchView } from '../game/watchView'
+import { getStepTutor } from '../game/tutor'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }
@@ -66,6 +67,11 @@ export function usePredictGame(
   const shown =
     playing && state.cursor > 0 ? steps[state.cursor - 1] : undefined
 
+  const tutor =
+    playing && state.lastResult?.correct === false
+      ? getStepTutor(steps, state.cursor)
+      : undefined
+
   const play = useCallback(
     (optionId: string) =>
       dispatch({ type: 'move', move: { type: 'choose', optionId }, steps }),
@@ -86,6 +92,7 @@ export function usePredictGame(
     states: view.states,
     anchor: shown?.anchor,
     vars: shown?.vars,
+    tutor,
     prompt,
     stars: calculateStars(state.status, state.mistakes, starRules),
     play,
