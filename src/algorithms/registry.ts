@@ -16,6 +16,10 @@ import { getMergeSortListing } from '../code/mergeSort'
 import { getMergeSortJavaListing } from '../code/java/mergeSort'
 import { getMergeSortPythonListing } from '../code/python/mergeSort'
 import { mergeSort } from './sorting/mergeSort'
+import { getQuickSortListing } from '../code/quickSort'
+import { getQuickSortJavaListing } from '../code/java/quickSort'
+import { getQuickSortPythonListing } from '../code/python/quickSort'
+import { quickSort } from './sorting/quickSort'
 
 export const mergeSortAlgorithm: SortingAlgorithm = {
   id: 'merge-sort',
@@ -42,6 +46,34 @@ export const mergeSortAlgorithm: SortingAlgorithm = {
       'Like two sorted piles of cards: you always take the top card of the pile that has the smaller one, and a new sorted pile grows.',
     whenToUse:
       'A good choice for long lists, because it stays fast whatever the starting order. The price is extra memory for the merged pieces.',
+  },
+}
+
+export const quickSortAlgorithm: SortingAlgorithm = {
+  id: 'quick-sort',
+  name: 'Quick Sort',
+  category: 'sorting',
+  complexity: {
+    best: 'O(n log n)',
+    average: 'O(n log n)',
+    worst: 'O(n²)',
+    space: 'O(log n)',
+  },
+  // Partition-based: it compares each box with a pivot and swaps it across.
+  compareStyle: 'partition',
+  run: quickSort,
+  listing: listingByLang({
+    ts: getQuickSortListing,
+    python: getQuickSortPythonListing,
+    java: getQuickSortJavaListing,
+  }),
+  explanation: {
+    summary:
+      'Quick sort picks one box as the pivot. It moves every box that belongs before the pivot to its left, and the rest to its right, so the pivot lands in its final place. Then it does the same on the left part and on the right part.',
+    analogy:
+      'Like sorting a class by height around one student: everyone shorter stands on one side, everyone taller on the other, and then each group repeats the trick.',
+    whenToUse:
+      'Usually the fastest choice on long lists in practice, and it needs very little extra memory. It slows down when the pivot is always the smallest or largest box, which happens on lists that are already sorted.',
   },
 }
 
@@ -140,7 +172,12 @@ export const sortingAlgorithms: readonly SortingAlgorithm[] = [
   selectionSortAlgorithm,
   insertionSortAlgorithm,
   mergeSortAlgorithm,
+  quickSortAlgorithm,
 ]
+
+/** Algorithms Be the algorithm can use. Partition steps need their own move. */
+export const playAlgorithms: readonly SortingAlgorithm[] =
+  sortingAlgorithms.filter((a) => a.compareStyle !== 'partition')
 
 /** Algorithms Beat can use. It counts swaps, and merge sort has none. */
 export const swapAlgorithms: readonly SortingAlgorithm[] =

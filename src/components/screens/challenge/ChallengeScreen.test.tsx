@@ -81,4 +81,26 @@ describe('ChallengeScreen', () => {
     )
     expect(screen.getByRole('alert')).toHaveTextContent('does not support')
   })
+
+  it('plays quick sort in Predict', () => {
+    render(
+      <ChallengeScreen
+        share={{ ...base, algo: 'quick-sort', mode: 'predict' }}
+        onBack={() => {}}
+      />,
+    )
+    expect(
+      screen.getByText('What does the algorithm do first?'),
+    ).toBeInTheDocument()
+  })
+
+  it('does not offer Be the algorithm for quick sort', () => {
+    render(
+      <ChallengeScreen
+        share={{ ...base, algo: 'quick-sort' }}
+        onBack={() => {}}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('does not support')
+  })
 })

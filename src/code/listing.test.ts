@@ -34,6 +34,13 @@ const expectations: Record<Lang, Expectations> = {
       write: 'arr[lo + k] = merged[k]',
       sorted: 'is now sorted',
     }),
+    'quick-sort': (order) => ({
+      start: 'const pivot = arr[hi]',
+      compare: `arr[j] ${asc(order, '<', '>')} pivot`,
+      swap: '[arr[i], arr[j]] =',
+      place: '[arr[i], arr[hi]] =',
+      sorted: 'final place',
+    }),
   },
   python: {
     'bubble-sort': (order) => ({
@@ -60,6 +67,13 @@ const expectations: Record<Lang, Expectations> = {
       write: 'arr[lo + k] = value',
       sorted: 'is now sorted',
     }),
+    'quick-sort': (order) => ({
+      start: 'pivot = arr[hi]',
+      compare: `if arr[j] ${asc(order, '<', '>')} pivot:`,
+      swap: 'arr[i], arr[j] =',
+      place: 'arr[i], arr[hi] =',
+      sorted: 'final place',
+    }),
   },
   java: {
     'bubble-sort': (order) => ({
@@ -85,6 +99,13 @@ const expectations: Record<Lang, Expectations> = {
       compare: `if (arr[i] ${asc(order, '<=', '>=')} arr[j])`,
       write: 'arr[lo + k] = merged[k]',
       sorted: 'is now sorted',
+    }),
+    'quick-sort': (order) => ({
+      start: 'int pivot = arr[hi];',
+      compare: `if (arr[j] ${asc(order, '<', '>')} pivot)`,
+      swap: 'int temp = arr[i];',
+      place: 'int temp = arr[i];',
+      sorted: 'final place',
     }),
   },
 }

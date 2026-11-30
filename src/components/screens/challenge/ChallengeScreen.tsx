@@ -16,8 +16,10 @@ export function ChallengeScreen({ share, onBack }: ChallengeScreenProps) {
   }
 
   if (
-    algorithm.compareStyle === 'merge' &&
-    share.mode === 'beat-the-algorithm'
+    (algorithm.compareStyle === 'merge' &&
+      share.mode === 'beat-the-algorithm') ||
+    (algorithm.compareStyle === 'partition' &&
+      share.mode === 'be-the-algorithm')
   ) {
     return <p role="alert">{algorithm.name} does not support this mode yet.</p>
   }

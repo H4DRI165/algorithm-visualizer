@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { swapAlgorithms } from '../algorithms/registry'
+import { playAlgorithms } from '../algorithms/registry'
 import { insertionSort } from '../algorithms/sorting/insertionSort'
 import { selectionSort } from '../algorithms/sorting/selectionSort'
 import { sortCases } from '../test/sortContract'
@@ -21,7 +21,7 @@ function play(
   return moves.reduce((s, move) => beTheAlgorithmReducer(s, move, steps), state)
 }
 
-describe.each(swapAlgorithms)('perfect run: $name', (algorithm) => {
+describe.each(playAlgorithms)('perfect run: $name', (algorithm) => {
   describe.each(['asc', 'desc'] as Order[])('%s', (order) => {
     describe.each(Object.entries(sortCases))('%s', (_name, input) => {
       it('wins with 3 stars and sorts the board', () => {
