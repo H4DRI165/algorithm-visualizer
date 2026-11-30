@@ -41,6 +41,14 @@ const expectations: Record<Lang, Expectations> = {
       place: '[arr[i], arr[hi]] =',
       sorted: 'final place',
     }),
+    'heap-sort': (order) => ({
+      compareChild: `arr[big + 1] ${asc(order, '>', '<')} arr[big]`,
+      compare: `arr[big] ${asc(order, '>', '<')} arr[i]`,
+      swap: '[arr[i], arr[big]] =',
+      extract: '[arr[0], arr[end]] =',
+      sorted: 'final place',
+      done: 'return arr',
+    }),
   },
   python: {
     'bubble-sort': (order) => ({
@@ -74,6 +82,14 @@ const expectations: Record<Lang, Expectations> = {
       place: 'arr[i], arr[hi] =',
       sorted: 'final place',
     }),
+    'heap-sort': (order) => ({
+      compareChild: `arr[big + 1] ${asc(order, '>', '<')} arr[big]:`,
+      compare: `if arr[big] ${asc(order, '>', '<')} arr[i]:`,
+      swap: 'arr[i], arr[big] =',
+      extract: 'arr[0], arr[end] =',
+      sorted: 'final place',
+      done: 'return arr',
+    }),
   },
   java: {
     'bubble-sort': (order) => ({
@@ -106,6 +122,14 @@ const expectations: Record<Lang, Expectations> = {
       swap: 'int temp = arr[i];',
       place: 'int temp = arr[i];',
       sorted: 'final place',
+    }),
+    'heap-sort': (order) => ({
+      compareChild: `arr[big + 1] ${asc(order, '>', '<')} arr[big]`,
+      compare: `if (arr[big] ${asc(order, '>', '<')} arr[i])`,
+      swap: 'int temp = arr[i];',
+      extract: 'int temp = arr[0];',
+      sorted: 'final place',
+      done: 'last box',
     }),
   },
 }
