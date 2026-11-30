@@ -8,6 +8,7 @@ import {
 } from './beTheAlgorithm'
 import { calculateStars } from '../core/scoring'
 import type { GameState, Move } from '../core/types'
+import { mergeSort } from '../../algorithms/sorting/mergeSort'
 
 // bubbleSort([2, 1, 3]) gives these steps:
 // 0 compare(0,1)  1 swap(0,1)  2 compare(1,2)  3 sorted(2)
@@ -177,6 +178,58 @@ describe('purity', () => {
     expect(() => beTheAlgorithmReducer(state, keep, steps)).not.toThrow()
     expect(state.lives).toBe(3)
     expect(state.mistakes).toBe(0)
+  })
+})
+
+describe('merge sort moves', () => {
+  // mergeSort([3, 1, 2]) steps:
+  // 0 compare(0,1)  1 write  2 write  3 compare(0,2)  4 compare(1,2)
+  // 5 write  6 write  7 write  8 sorted  9 sorted  10 sorted
+  // The perfect run is: take right, take left, take right.
+  const mergeSteps = mergeSort([3, 1, 2])
+  const takeLeft: Move = { type: 'take', side: 'left' }
+  const takeRight: Move = { type: 'take', side: 'right' }
+
+  it('expects the side whose box goes first', () => {
+    expect(getExpectedMove(mergeSteps, 0)).toMatchObject({
+      type: 'take',
+      side: 'right',
+    })
+    expect(getExpectedMove(mergeSteps, 3)).toMatchObject({
+      type: 'take',
+      side: 'left',
+    })
+  })
+
+  it('a correct take skips the writes that follow', () => {
+    const next = play(createInitialState(mergeSteps), mergeSteps, takeRight)
+    expect(next.cursor).toBe(3)
+    expect(next.score).toBe(10)
+  })
+
+  it('the perfect run wins with 3 stars', () => {
+    const end = play(
+      createInitialState(mergeSteps),
+      mergeSteps,
+      takeRight,
+      takeLeft,
+      takeRight,
+    )
+    expect(end.status).toBe('won')
+    expect(end.score).toBe(10 + 12 + 14)
+    expect(end.mistakes).toBe(0)
+  })
+
+  it('the wrong side costs a life and explains', () => {
+    const next = play(createInitialState(mergeSteps), mergeSteps, takeLeft)
+    expect(next.lives).toBe(2)
+    expect(next.cursor).toBe(0)
+    expect(next.lastResult?.msg).toContain('right box')
+  })
+
+  it('a keep is a mistake on a merge step', () => {
+    const next = play(createInitialState(mergeSteps), mergeSteps, keep)
+    expect(next.mistakes).toBe(1)
   })
 })
 

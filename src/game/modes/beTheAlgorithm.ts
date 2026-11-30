@@ -6,6 +6,7 @@ export type ExpectedMove =
   | { type: 'keep'; msg?: string }
   | { type: 'swap'; indices: [number, number]; msg: string }
   | { type: 'select'; index: number; msg: string }
+  | { type: 'take'; side: 'left' | 'right'; msg: string }
 
 const DEFAULT_KEEP_MSG = 'This pair is already in order, so keep it'
 
@@ -39,6 +40,17 @@ function resolve(steps: readonly SortStep[], cursor: number): Resolved | null {
     }
   }
   if (current.type !== 'compare') return null
+
+  if (current.take !== undefined) {
+    return {
+      expected: {
+        type: 'take',
+        side: current.take.side,
+        msg: current.take.msg,
+      },
+      consumed: 1,
+    }
+  }
 
   const next = steps[cursor + 1]
   if (next?.type === 'swap' && sameIndices(next.indices, current.indices)) {
@@ -90,6 +102,8 @@ function matches(move: Move, expected: ExpectedMove): boolean {
       return move.type === 'swap' && sameIndices(move.indices, expected.indices)
     case 'select':
       return move.type === 'select' && move.index === expected.index
+    case 'take':
+      return move.type === 'take' && move.side === expected.side
   }
 }
 

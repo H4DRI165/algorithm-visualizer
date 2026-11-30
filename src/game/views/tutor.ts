@@ -2,7 +2,7 @@ import type { SortStep } from '../../algorithms/types'
 import { getExpectedMove } from '../modes/beTheAlgorithm'
 
 /** What the missed answer was, so the note can explain the right line. */
-export type TutorKind = 'swap' | 'keep' | 'select' | 'step'
+export type TutorKind = 'swap' | 'keep' | 'select' | 'take' | 'step'
 
 export interface Tutor {
   anchor: string
@@ -22,14 +22,16 @@ export function getTutor(
   const current = steps[cursor]
   if (!expected || !current) return undefined
 
-  if (expected.type === 'keep') return { anchor: current.anchor, kind: 'keep' }
+  if (expected.type === 'keep' || expected.type === 'take') {
+    return { anchor: current.anchor, kind: expected.type }
+  }
 
   // The swap or select step is the current step, or the one right after a compare.
   const target = current.type === 'compare' ? steps[cursor + 1] : current
   return target ? { anchor: target.anchor, kind: expected.type } : undefined
 }
 
-/** Predict mode: the line where the correct next step happens. */
+/** A missed keep or take points at the check. */
 export function getStepTutor(
   steps: readonly SortStep[],
   cursor: number,
@@ -48,5 +50,7 @@ export function tutorNote(kind: TutorKind, line: number): string {
       return `Line ${line} updates the selected box.`
     case 'step':
       return `Line ${line} is where this step happens.`
+    case 'take':
+      return `Line ${line} is the check. It decides which box is taken next.`
   }
 }
