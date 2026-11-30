@@ -38,6 +38,14 @@ export function Marker({
       />
     )
   }
+  if (shape === 'hexagon') {
+    return (
+      <polygon
+        points={`${x - 5.5},${y} ${x - 2.75},${y - 4.8} ${x + 2.75},${y - 4.8} ${x + 5.5},${y} ${x + 2.75},${y + 4.8} ${x - 2.75},${y + 4.8}`}
+        fill={color}
+      />
+    )
+  }
 
   return <circle cx={x} cy={y} r={4.5} fill={color} />
 }
