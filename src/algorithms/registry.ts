@@ -175,6 +175,10 @@ export const sortingAlgorithms: readonly SortingAlgorithm[] = [
   quickSortAlgorithm,
 ]
 
+/** Algorithms Be the algorithm can use. Partition steps need their own move. */
+export const playAlgorithms: readonly SortingAlgorithm[] =
+  sortingAlgorithms.filter((a) => a.compareStyle !== 'partition')
+
 /** Algorithms Beat can use. It counts swaps, and merge sort has none. */
 export const swapAlgorithms: readonly SortingAlgorithm[] =
   sortingAlgorithms.filter((a) => a.compareStyle !== 'merge')

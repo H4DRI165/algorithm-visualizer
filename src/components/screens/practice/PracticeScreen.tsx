@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   getSortingAlgorithm,
-  sortingAlgorithms,
+  playAlgorithms,
 } from '../../../algorithms/registry'
 import type { Order } from '../../../algorithms/types'
 import { PRESETS, makePreset, type PresetId } from '../../../game/core/presets'
@@ -224,7 +224,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
             </div>
 
             <Group label="Algorithm">
-              {sortingAlgorithms.map((a) => (
+              {playAlgorithms.map((a) => (
                 <Chip
                   key={a.id}
                   active={a.id === setup.algorithmId}
