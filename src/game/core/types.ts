@@ -5,6 +5,7 @@ export type Move =
   | { type: 'swap'; indices: [number, number] }
   | { type: 'keep' }
   | { type: 'select'; index: number }
+  | { type: 'take'; side: 'left' | 'right' }
   | { type: 'choose'; optionId: string }
 
 export interface GameState {

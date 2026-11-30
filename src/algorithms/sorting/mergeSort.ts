@@ -17,17 +17,21 @@ export function mergeSort(
     while (i <= mid && j <= hi) {
       const a = at(arr, i)
       const b = at(arr, j)
+      // Equal values take the left one first, so the sort stays stable.
+      const right = isOutOfOrder(a, b, order)
       steps.push({
         type: 'compare',
         anchor: 'compare',
         indices: [i, j],
         msg: `Compare ${a} and ${b}`,
+        take: right
+          ? { side: 'right', msg: `${b} must go first, so take the right box` }
+          : { side: 'left', msg: `${a} can go first, so take the left box` },
         ptr: { i, j },
         vars: { lo, mid, hi, i, j },
       })
 
-      // Equal values take the left one first, so the sort stays stable.
-      if (isOutOfOrder(a, b, order)) {
+      if (right) {
         merged.push(b)
         j++
       } else {
