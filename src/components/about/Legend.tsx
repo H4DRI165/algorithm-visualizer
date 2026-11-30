@@ -30,6 +30,14 @@ export function Marker({
       />
     )
   }
+  if (shape === 'cross') {
+    return (
+      <path
+        d={`M ${x - 1.8} ${y - 5.5} h3.6 v3.7 h3.7 v3.6 h-3.7 v3.7 h-3.6 v-3.7 h-3.7 v-3.6 h3.7 z`}
+        fill={color}
+      />
+    )
+  }
 
   return <circle cx={x} cy={y} r={4.5} fill={color} />
 }
