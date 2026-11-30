@@ -1,4 +1,8 @@
-import { getSortingAlgorithm } from '../../../algorithms/registry'
+import {
+  getSortingAlgorithm,
+  playAlgorithms,
+  swapAlgorithms,
+} from '../../../algorithms/registry'
 import type { ShareState } from '../../../schemas/share'
 import { BeatScreen } from '../beat/BeatScreen'
 import { PlayScreen } from '../play/PlayScreen'
@@ -16,10 +20,9 @@ export function ChallengeScreen({ share, onBack }: ChallengeScreenProps) {
   }
 
   if (
-    (algorithm.compareStyle === 'merge' &&
-      share.mode === 'beat-the-algorithm') ||
-    (algorithm.compareStyle === 'partition' &&
-      share.mode === 'be-the-algorithm')
+    (share.mode === 'be-the-algorithm' &&
+      !playAlgorithms.includes(algorithm)) ||
+    (share.mode === 'beat-the-algorithm' && !swapAlgorithms.includes(algorithm))
   ) {
     return <p role="alert">{algorithm.name} does not support this mode yet.</p>
   }

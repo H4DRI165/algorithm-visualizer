@@ -45,14 +45,14 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
       <div className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold">About the sorts</h2>
         <p className="text-slate-300">
-          Five ways to put the same boxes in order. Watch each one work, then
-          see how much effort it takes.
+          Six ways to put the same boxes in order. Watch each one work, then see
+          how much effort it takes.
         </p>
       </div>
 
       <ul
         aria-label="Sorting algorithms"
-        className="grid w-full gap-4 md:grid-cols-2 xl:grid-cols-4"
+        className="grid w-full gap-4 md:grid-cols-2 xl:grid-cols-3"
       >
         {sortingAlgorithms.map((algorithm) => {
           const text = algorithm.explanation
