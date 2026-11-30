@@ -2,7 +2,7 @@ import type { CompareStyle, Order, SortStep } from '../../algorithms/types'
 import type { Move } from '../core/types'
 
 export interface PromptOption {
-  id: 'swap' | 'keep' | 'select'
+  id: 'swap' | 'keep' | 'select' | 'left' | 'right'
   label: string
   shortcut: string
   move: Move
@@ -45,6 +45,26 @@ export function getPrompt(
 
   if (current.type !== 'compare') return null
 
+  if (style === 'merge') {
+    return {
+      question: `${current.msg}. Which box goes into the merged row next?`,
+      options: [
+        {
+          id: 'left',
+          label: 'Take left',
+          shortcut: 'L',
+          move: { type: 'take', side: 'left' },
+        },
+        {
+          id: 'right',
+          label: 'Take right',
+          shortcut: 'R',
+          move: { type: 'take', side: 'right' },
+        },
+      ],
+    }
+  }
+
   if (style === 'swap') {
     return {
       question: `${current.msg}. Should these two swap?`,
@@ -76,6 +96,10 @@ export function getPrompt(
 }
 
 export function getFallbackHint(style: CompareStyle, order: Order): string {
+  if (style === 'merge') {
+    const side = order === 'asc' ? 'smaller' : 'larger'
+    return `Take the ${side} of the two boxes. If they are equal, take the left one.`
+  }
   if (style === 'swap') {
     const side = order === 'asc' ? 'bigger' : 'smaller'
     return `Swap if the left box is ${side}, keep if the pair is already in order.`
