@@ -113,4 +113,19 @@ describe('PracticeScreen', () => {
       '#algo=bubble-sort&order=asc&mode=predict&values=',
     )
   })
+
+  it('merge sort asks take left or right and hides Beat from the challenge modes', async () => {
+    const { user, openSheet, chip } = setup()
+    await openSheet()
+    await user.click(chip('Algorithm', 'Merge Sort'))
+    expect(
+      screen.getByRole('button', { name: /^take left/i }),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('group', { name: 'Challenge mode' })).queryByRole(
+        'button',
+        { name: 'Beat the algorithm' },
+      ),
+    ).toBeNull()
+  })
 })

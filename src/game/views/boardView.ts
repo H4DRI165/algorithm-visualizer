@@ -26,6 +26,8 @@ export function getBoardView(
       if (a === undefined || b === undefined) continue
       values[x] = b
       values[y] = a
+    } else if (step.type === 'write') {
+      values[step.index] = step.value
     } else if (step.type === 'select') {
       min = step.index
     } else if (step.type === 'sorted') {

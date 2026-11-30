@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
   getSortingAlgorithm,
-  swapAlgorithms,
+  sortingAlgorithms,
 } from '../../../algorithms/registry'
 import type { Order } from '../../../algorithms/types'
 import { PRESETS, makePreset, type PresetId } from '../../../game/core/presets'
@@ -109,6 +109,10 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
     presetLabel,
     `${setup.size} boxes`,
   ].join(', ')
+  const shareModes =
+    algorithm.compareStyle === 'merge'
+      ? SHARE_MODES.filter((m) => m.id !== 'beat-the-algorithm')
+      : SHARE_MODES
 
   useEffect(() => {
     if (!sheetOpen) return
@@ -120,6 +124,11 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
   }, [sheetOpen])
 
   function update(patch: Partial<Setup>) {
+    const next = getSortingAlgorithm(patch.algorithmId ?? setup.algorithmId)
+    // Beat counts swaps, and merge sort has none.
+    if (next?.compareStyle === 'merge' && shareMode === 'beat-the-algorithm') {
+      setShareMode('be-the-algorithm')
+    }
     setPuzzle(createPuzzle({ ...setup, ...patch }, puzzle.round + 1))
     setLink(null)
     setCopied(null)
@@ -215,7 +224,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
             </div>
 
             <Group label="Algorithm">
-              {swapAlgorithms.map((a) => (
+              {sortingAlgorithms.map((a) => (
                 <Chip
                   key={a.id}
                   active={a.id === setup.algorithmId}
@@ -268,7 +277,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
             <hr className="border-slate-700" />
 
             <Group label="Challenge mode">
-              {SHARE_MODES.map((m) => (
+              {shareModes.map((m) => (
                 <Chip
                   key={m.id}
                   active={m.id === shareMode}

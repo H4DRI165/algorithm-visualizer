@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
 import { selectionSort } from '../../algorithms/sorting/selectionSort'
 import { getFallbackHint, getPrompt } from './prompt'
+import { mergeSort } from '../../algorithms/sorting/mergeSort'
 
 // selectionSort([3, 1, 2]) steps:
 // 0 select  1 compare[0,1]  2 select  3 compare[1,2]  4 swap[0,1]  5 sorted ...
 const selection = selectionSort([3, 1, 2])
 const bubble = bubbleSort([2, 1, 3])
+const merge = mergeSort([3, 1, 2])
 
 describe('getPrompt', () => {
   it('asks "swap or keep" for swap-style compares', () => {
@@ -64,5 +66,25 @@ describe('getFallbackHint', () => {
     expect(getFallbackHint('swap', 'desc')).toContain('smaller')
     expect(getFallbackHint('smallest', 'asc')).toContain('smaller')
     expect(getFallbackHint('smallest', 'desc')).toContain('larger')
+  })
+})
+
+describe('getPrompt for merge sort', () => {
+  it('asks which box goes into the merged row next', () => {
+    const prompt = getPrompt(merge, 0, 'merge', 'asc')
+    expect(prompt?.question).toBe(
+      'Compare 3 and 1. Which box goes into the merged row next?',
+    )
+    expect(prompt?.options.map((o) => o.id)).toEqual(['left', 'right'])
+    expect(prompt?.options[1]?.move).toEqual({ type: 'take', side: 'right' })
+  })
+
+  it('returns null for the write steps', () => {
+    expect(getPrompt(merge, 1, 'merge', 'asc')).toBeNull()
+  })
+
+  it('has a hint that follows the order', () => {
+    expect(getFallbackHint('merge', 'asc')).toContain('smaller')
+    expect(getFallbackHint('merge', 'desc')).toContain('larger')
   })
 })

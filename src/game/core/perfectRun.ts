@@ -15,7 +15,13 @@ export function perfectMoves(steps: readonly SortStep[]): Move[] {
       moves.push({ type: 'swap', indices: step.indices })
       k += 1
     } else if (step?.type === 'compare') {
-      if (next?.type === 'swap' && samePair(next.indices, step.indices)) {
+      if (step.take !== undefined) {
+        moves.push({ type: 'take', side: step.take.side })
+        k += 1
+      } else if (
+        next?.type === 'swap' &&
+        samePair(next.indices, step.indices)
+      ) {
         moves.push({ type: 'swap', indices: step.indices })
         k += 2
       } else if (next?.type === 'select') {
