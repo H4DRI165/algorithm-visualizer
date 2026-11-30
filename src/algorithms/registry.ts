@@ -142,7 +142,7 @@ export const sortingAlgorithms: readonly SortingAlgorithm[] = [
   mergeSortAlgorithm,
 ]
 
-/** Algorithms the swap-based games (Be the algorithm, Beat) can use. */
+/** Algorithms Beat can use. It counts swaps, and merge sort has none. */
 export const swapAlgorithms: readonly SortingAlgorithm[] =
   sortingAlgorithms.filter((a) => a.compareStyle !== 'merge')
 

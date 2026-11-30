@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { selectionSortAlgorithm } from '../../../algorithms/registry'
+import {
+  mergeSortAlgorithm,
+  selectionSortAlgorithm,
+} from '../../../algorithms/registry'
 import { PlayScreen } from './PlayScreen'
 
 // Perfect run for [3, 1, 2]: new smallest, keep, swap, new smallest, swap.
@@ -68,6 +71,62 @@ describe('PlayScreen with selection sort', () => {
     await user.keyboard('n')
     expect(screen.getByLabelText('Game stats')).toHaveTextContent('Score 10')
     await user.keyboard('k')
+    expect(screen.getByLabelText('Game stats')).toHaveTextContent('Streak 2')
+  })
+})
+
+describe('PlayScreen with merge sort', () => {
+  // Perfect run for [3, 1, 2]: take right, take left, take right.
+  function setup() {
+    const user = userEvent.setup()
+    render(
+      <PlayScreen
+        title="Merge test"
+        algorithm={mergeSortAlgorithm}
+        input={[3, 1, 2]}
+      />,
+    )
+    const click = (name: RegExp) =>
+      user.click(screen.getByRole('button', { name }))
+    return { user, click }
+  }
+
+  it('asks which box goes next, with no swap button', () => {
+    setup()
+    expect(
+      screen.getByRole('button', { name: /^take left/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /^take right/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^swap/i })).toBeNull()
+    expect(screen.getByLabelText('Box 1: 3, comparing')).toBeInTheDocument()
+    expect(screen.getByLabelText('Box 2: 1, comparing')).toBeInTheDocument()
+  })
+
+  it('a wrong answer costs a life', async () => {
+    const { click } = setup()
+    await click(/^take left/i)
+    expect(screen.getByLabelText('Lives: 2 of 3')).toBeInTheDocument()
+    expect(screen.getByText(/not quite/i)).toBeInTheDocument()
+  })
+
+  it('a perfect run wins and the board shows the merged boxes', async () => {
+    const { click } = setup()
+    await click(/^take right/i)
+    expect(screen.getByLabelText('Box 1: 1, comparing')).toBeInTheDocument()
+    expect(screen.getByLabelText('Box 2: 3, idle')).toBeInTheDocument()
+    await click(/^take left/i)
+    await click(/^take right/i)
+    expect(screen.getByText('Level complete!')).toBeInTheDocument()
+    expect(screen.getByLabelText('3 of 3 stars')).toBeInTheDocument()
+  })
+
+  it('the L and R keys answer the question', async () => {
+    const { user } = setup()
+    await user.keyboard('r')
+    expect(screen.getByLabelText('Game stats')).toHaveTextContent('Score 10')
+    await user.keyboard('l')
     expect(screen.getByLabelText('Game stats')).toHaveTextContent('Streak 2')
   })
 })

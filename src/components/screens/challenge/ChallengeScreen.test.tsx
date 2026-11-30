@@ -59,4 +59,26 @@ describe('ChallengeScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Back to map' }))
     expect(onBack).toHaveBeenCalledOnce()
   })
+
+  it('plays merge sort in Be the algorithm', () => {
+    render(
+      <ChallengeScreen
+        share={{ ...base, algo: 'merge-sort' }}
+        onBack={() => {}}
+      />,
+    )
+    expect(
+      screen.getByRole('button', { name: /^take left/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('does not offer Beat the algorithm for merge sort', () => {
+    render(
+      <ChallengeScreen
+        share={{ ...base, algo: 'merge-sort', mode: 'beat-the-algorithm' }}
+        onBack={() => {}}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('does not support')
+  })
 })
