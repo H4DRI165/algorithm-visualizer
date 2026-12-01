@@ -94,10 +94,22 @@ describe('ChallengeScreen', () => {
     ).toBeInTheDocument()
   })
 
-  it('does not offer Be the algorithm for quick sort', () => {
+  it('plays quick sort in Be the algorithm', () => {
     render(
       <ChallengeScreen
         share={{ ...base, algo: 'quick-sort' }}
+        onBack={() => {}}
+      />,
+    )
+    expect(
+      screen.getByRole('button', { name: /^move left/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('does not offer Beat the algorithm for heap sort', () => {
+    render(
+      <ChallengeScreen
+        share={{ ...base, algo: 'heap-sort', mode: 'beat-the-algorithm' }}
         onBack={() => {}}
       />,
     )
