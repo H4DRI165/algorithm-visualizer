@@ -22,14 +22,24 @@ export function heapSort(
       if (hasRight) {
         const left = at(arr, big)
         const right = at(arr, big + 1)
+        const pickRight = isOutOfOrder(right, left, order)
         steps.push({
           type: 'compare',
           anchor: 'compareChild',
           indices: [big, big + 1],
           msg: `Compare the children ${left} and ${right}`,
+          take: pickRight
+            ? {
+                side: 'right',
+                msg: `${right} is ${bigger} than ${left}, so pick the right child`,
+              }
+            : {
+                side: 'left',
+                msg: `${right} is not ${bigger} than ${left}, so pick the left child`,
+              },
           vars: { i, big, end },
         })
-        if (isOutOfOrder(right, left, order)) big++
+        if (pickRight) big++
       }
 
       const parent = at(arr, i)

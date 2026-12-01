@@ -2,7 +2,7 @@ import type { SortStep } from '../../algorithms/types'
 import { getExpectedMove } from '../modes/beTheAlgorithm'
 
 /** What the missed answer was, so the note can explain the right line. */
-export type TutorKind = 'swap' | 'keep' | 'select' | 'take' | 'step'
+export type TutorKind = 'swap' | 'keep' | 'select' | 'take' | 'move' | 'step'
 
 export interface Tutor {
   anchor: string
@@ -22,7 +22,11 @@ export function getTutor(
   const current = steps[cursor]
   if (!expected || !current) return undefined
 
-  if (expected.type === 'keep' || expected.type === 'take') {
+  if (
+    expected.type === 'keep' ||
+    expected.type === 'take' ||
+    expected.type === 'move'
+  ) {
     return { anchor: current.anchor, kind: expected.type }
   }
 
@@ -52,5 +56,7 @@ export function tutorNote(kind: TutorKind, line: number): string {
       return `Line ${line} is where this step happens.`
     case 'take':
       return `Line ${line} is the check. It decides which box is taken next.`
+    case 'move':
+      return `Line ${line} is the check. This box passes it, so it goes on the left of the pivot.`
   }
 }

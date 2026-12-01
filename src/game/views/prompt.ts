@@ -2,7 +2,7 @@ import type { CompareStyle, Order, SortStep } from '../../algorithms/types'
 import type { Move } from '../core/types'
 
 export interface PromptOption {
-  id: 'swap' | 'keep' | 'select' | 'left' | 'right'
+  id: 'swap' | 'keep' | 'select' | 'left' | 'right' | 'move'
   label: string
   shortcut: string
   move: Move
@@ -65,7 +65,28 @@ export function getPrompt(
     }
   }
 
-  if (style === 'swap') {
+  if (style === 'heap' && current.take !== undefined) {
+    const word = order === 'asc' ? 'bigger' : 'smaller'
+    return {
+      question: `${current.msg}. Which child is the ${word} one?`,
+      options: [
+        {
+          id: 'left',
+          label: 'Left child',
+          shortcut: 'L',
+          move: { type: 'take', side: 'left' },
+        },
+        {
+          id: 'right',
+          label: 'Right child',
+          shortcut: 'R',
+          move: { type: 'take', side: 'right' },
+        },
+      ],
+    }
+  }
+
+  if (style === 'swap' || style === 'heap') {
     return {
       question: `${current.msg}. Should these two swap?`,
       options: [
@@ -74,6 +95,21 @@ export function getPrompt(
           label: 'Swap',
           shortcut: 'S',
           move: { type: 'swap', indices: current.indices },
+        },
+        KEEP,
+      ],
+    }
+  }
+
+  if (style === 'partition') {
+    return {
+      question: `${current.msg}. Does this box belong on the left of the pivot?`,
+      options: [
+        {
+          id: 'move',
+          label: 'Move left',
+          shortcut: 'M',
+          move: { type: 'move' },
         },
         KEEP,
       ],
@@ -99,6 +135,14 @@ export function getFallbackHint(style: CompareStyle, order: Order): string {
   if (style === 'merge') {
     const side = order === 'asc' ? 'smaller' : 'larger'
     return `Take the ${side} of the two boxes. If they are equal, take the left one.`
+  }
+  if (style === 'partition') {
+    const side = order === 'asc' ? 'smaller' : 'larger'
+    return `Move the box to the left if it is ${side} than the pivot, otherwise keep it.`
+  }
+  if (style === 'heap') {
+    const side = order === 'asc' ? 'bigger' : 'smaller'
+    return `Pick the ${side} child. Swap the parent with it if the child is ${side}, otherwise keep.`
   }
   if (style === 'swap') {
     const side = order === 'asc' ? 'bigger' : 'smaller'

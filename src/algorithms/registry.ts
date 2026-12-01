@@ -208,12 +208,8 @@ export const sortingAlgorithms: readonly SortingAlgorithm[] = [
   heapSortAlgorithm,
 ]
 
-/** Algorithms Be the algorithm can use. Partition and heap steps need their own move. */
-export const playAlgorithms: readonly SortingAlgorithm[] =
-  sortingAlgorithms.filter(
-    (a) => a.compareStyle !== 'partition' && a.compareStyle !== 'heap',
-  )
-
+/** Every sort has a Be the algorithm move now. */
+export const playAlgorithms: readonly SortingAlgorithm[] = sortingAlgorithms
 /**
  * Algorithms Beat can use. It counts swaps, so merge sort (no swaps) is out.
  * Heap sort is out too: it swaps through sorted states, so "fewer swaps than

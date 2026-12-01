@@ -15,6 +15,7 @@ const TONES: Record<PromptOption['id'], string> = {
   keep: 'border-emerald-400 bg-emerald-700 hover:bg-emerald-600',
   left: 'border-violet-400 bg-violet-600 hover:bg-violet-500',
   right: 'border-emerald-400 bg-emerald-700 hover:bg-emerald-600',
+  move: 'border-violet-400 bg-violet-600 hover:bg-violet-500',
 }
 
 export function PlayControls({ options, onChoose }: PlayControlsProps) {
