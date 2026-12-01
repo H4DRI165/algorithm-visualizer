@@ -103,7 +103,7 @@ describe('PracticeScreen', () => {
   it('builds a challenge link for the current puzzle', async () => {
     const { user, openSheet, chip } = setup()
     await openSheet()
-    await user.click(chip('Challenge mode', 'Predict'))
+    await user.click(chip('Mode', 'Predict'))
     await user.click(
       screen.getByRole('button', { name: 'Copy challenge link' }),
     )
@@ -122,7 +122,7 @@ describe('PracticeScreen', () => {
       screen.getByRole('button', { name: /^take left/i }),
     ).toBeInTheDocument()
     expect(
-      within(screen.getByRole('group', { name: 'Challenge mode' })).queryByRole(
+      within(screen.getByRole('group', { name: 'Mode' })).queryByRole(
         'button',
         { name: 'Beat the algorithm' },
       ),
