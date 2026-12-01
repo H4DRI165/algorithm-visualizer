@@ -8,10 +8,15 @@ export function quickSort(
   const { order } = opts
   const arr = [...input]
   const steps: SortStep[] = []
+  const stack: string[] = []
   const comparative = order === 'asc' ? 'smaller' : 'larger'
 
+  function emit(step: SortStep): void {
+    steps.push({ ...step, stack: [...stack] })
+  }
+
   function markSorted(index: number): void {
-    steps.push({
+    emit({
       type: 'sorted',
       anchor: 'sorted',
       index,
@@ -19,15 +24,10 @@ export function quickSort(
     })
   }
 
-  function sort(lo: number, hi: number): void {
-    if (lo > hi) return
-    if (lo === hi) {
-      markSorted(lo)
-      return
-    }
-
+  /** Puts the pivot (the last box) in its final place and returns where. */
+  function partition(lo: number, hi: number): number {
     const pivot = at(arr, hi)
-    steps.push({
+    emit({
       type: 'select',
       anchor: 'start',
       index: hi,
@@ -41,7 +41,7 @@ export function quickSort(
     for (let j = lo; j < hi; j++) {
       const value = at(arr, j)
       const toLeft = isOutOfOrder(pivot, value, order)
-      steps.push({
+      emit({
         type: 'compare',
         anchor: 'compare',
         indices: [j, hi],
@@ -64,7 +64,7 @@ export function quickSort(
         if (i !== j) {
           arr[j] = at(arr, i)
           arr[i] = value
-          steps.push({
+          emit({
             type: 'swap',
             anchor: 'swap',
             indices: [i, j],
@@ -82,7 +82,7 @@ export function quickSort(
     if (other !== pivot) {
       arr[i] = pivot
       arr[hi] = other
-      steps.push({
+      emit({
         type: 'swap',
         anchor: 'place',
         indices: [i, hi],
@@ -93,8 +93,20 @@ export function quickSort(
     }
 
     markSorted(i)
-    sort(lo, i - 1)
-    sort(i + 1, hi)
+    return i
+  }
+
+  function sort(lo: number, hi: number): void {
+    if (lo > hi) return
+    stack.push(`quickSort(${lo}, ${hi})`)
+    if (lo === hi) {
+      markSorted(lo)
+    } else {
+      const p = partition(lo, hi)
+      sort(lo, p - 1)
+      sort(p + 1, hi)
+    }
+    stack.pop()
   }
 
   sort(0, arr.length - 1)
