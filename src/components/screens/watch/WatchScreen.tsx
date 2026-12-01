@@ -102,6 +102,11 @@ export function WatchScreen({
               <span>
                 Swaps <strong>{view.swaps}</strong>
               </span>
+              {view.writes > 0 && (
+                <span>
+                  Writes <strong>{view.writes}</strong>
+                </span>
+              )}
             </div>
 
             <input

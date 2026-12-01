@@ -107,7 +107,7 @@ export function RaceScreen({
 
       <p className="text-center text-slate-300">
         Both algorithms sort the same boxes at the same speed. Which one needs
-        fewer operations (comparisons + swaps)?
+        fewer operations (comparisons, swaps and writes)?
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
