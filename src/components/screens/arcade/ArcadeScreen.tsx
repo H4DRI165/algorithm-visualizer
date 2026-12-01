@@ -11,6 +11,7 @@ import { PlayControls } from '../../game/PlayControls'
 import { SplitLayout } from '../../layout/SplitLayout'
 import { useGameSounds } from '../../../hooks/game/useGameSounds'
 import { useListing } from '../../../hooks/common/useListing'
+import { stackFor } from '../../../game/views/stackView'
 
 interface ArcadeScreenProps {
   /** Best score saved so far. */
@@ -166,7 +167,15 @@ export function ArcadeScreen({
             </>
           }
           code={
-            <CodeView listing={listing} anchor={game.anchor} vars={game.vars} />
+            <CodeView
+              listing={listing}
+              anchor={game.anchor}
+              vars={game.vars}
+              stack={stackFor(
+                game.steps,
+                status === 'playing' ? game.steps[run.cursor] : undefined,
+              )}
+            />
           }
         />
       </section>

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { getSortingAlgorithm } from '../../algorithms/registry'
+import {
+  getSortingAlgorithm,
+  sortingAlgorithms,
+} from '../../algorithms/registry'
 import { bubbleSort } from '../../algorithms/sorting/bubbleSort'
 import { BoxValuesSchema } from '../../schemas/boxes'
 import {
@@ -70,6 +73,12 @@ describe('makeRound', () => {
       expect(BoxValuesSchema.safeParse(round.input).success).toBe(true)
       expect(round.input).toHaveLength(arcadeSize(n))
     }
+  })
+
+  it('can pick every sort', () => {
+    expect([...ARCADE_ALGORITHM_IDS]).toEqual(
+      sortingAlgorithms.map((a) => a.id),
+    )
   })
 
   it('stays ascending in the first two rounds', () => {

@@ -92,6 +92,7 @@ export function useArcadeGame(
   return {
     state,
     round,
+    steps,
     algorithm,
     status: arcadeStatus(state),
     cleared: roundsCleared(state),

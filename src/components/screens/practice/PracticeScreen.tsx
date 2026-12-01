@@ -10,6 +10,8 @@ import { PRESETS, makePreset, type PresetId } from '../../../game/core/presets'
 import { MAX_BOXES, MIN_BOXES } from '../../../schemas/boxes'
 import { encodeShare, type ShareMode } from '../../../schemas/share'
 import { PlayScreen } from '../play/PlayScreen'
+import { BeatScreen } from '../beat/BeatScreen'
+import { PredictScreen } from '../predict/PredictScreen'
 
 interface Setup {
   algorithmId: string
@@ -156,6 +158,22 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
     }
   }
 
+  const gameProps = {
+    title: `Practice: ${algorithm.name}`,
+    algorithm,
+    input: puzzle.input,
+    order: setup.order,
+    endActions: (
+      <button
+        type="button"
+        onClick={() => setSheetOpen(true)}
+        className="rounded-lg border-2 border-slate-500 px-6 py-2 font-semibold hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
+      >
+        Share this puzzle
+      </button>
+    ),
+  }
+
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <div className="flex w-full max-w-7xl justify-start">
@@ -187,22 +205,13 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
         </div>
       </section>
 
-      <PlayScreen
-        key={puzzle.round}
-        title={`Practice: ${algorithm.name}`}
-        algorithm={algorithm}
-        input={puzzle.input}
-        order={setup.order}
-        endActions={
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className="rounded-lg border-2 border-slate-500 px-6 py-2 font-semibold hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
-          >
-            Share this puzzle
-          </button>
-        }
-      />
+      {shareMode === 'predict' ? (
+        <PredictScreen key={`${puzzle.round}-predict`} {...gameProps} />
+      ) : shareMode === 'beat-the-algorithm' ? (
+        <BeatScreen key={`${puzzle.round}-beat`} {...gameProps} />
+      ) : (
+        <PlayScreen key={`${puzzle.round}-play`} {...gameProps} />
+      )}
 
       {sheetOpen && (
         <>
@@ -278,9 +287,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
               ))}
             </Group>
 
-            <hr className="border-slate-700" />
-
-            <Group label="Challenge mode">
+            <Group label="Mode">
               {shareModes.map((m) => (
                 <Chip
                   key={m.id}
@@ -295,6 +302,8 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
                 </Chip>
               ))}
             </Group>
+
+            <hr className="border-slate-700" />
 
             <button
               type="button"
