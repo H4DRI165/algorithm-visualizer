@@ -108,8 +108,9 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
           Operations as the list grows
         </h3>
         <p className="text-sm text-slate-300">
-          Operations are comparisons plus swaps. Each point is the average over
-          20 random lists, and every algorithm sorts the same lists.
+          Operations are comparisons, swaps and writes. Each point is the
+          average over 20 random lists, and every algorithm sorts the same
+          lists.
         </p>
         <Legend items={series} />
         <LineChart

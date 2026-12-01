@@ -100,7 +100,11 @@ export function WatchScreen({
                 Comparisons <strong>{view.comparisons}</strong>
               </span>
               <span>
-                Swaps <strong>{view.swaps}</strong>
+                {view.writes > 0 && (
+                  <span>
+                    Writes <strong>{view.writes}</strong>
+                  </span>
+                )}
               </span>
             </div>
 
