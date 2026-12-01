@@ -10,6 +10,7 @@ import { CodeView } from '../../code/CodeView'
 import { SplitLayout } from '../../layout/SplitLayout'
 import { AboutPanel } from '../../learn/AboutPanel'
 import { StepLog } from '../../learn/StepLog'
+import { stackFor } from '../../../game/views/stackView'
 
 interface WatchScreenProps {
   title: string
@@ -179,6 +180,7 @@ export function WatchScreen({
             listing={listing}
             anchor={shown?.anchor}
             vars={shown?.vars}
+            stack={stackFor(steps, shown)}
           />
         }
       />

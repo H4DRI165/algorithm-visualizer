@@ -22,6 +22,7 @@ import type { GameResult } from '../play/PlayScreen'
 import { useGameSounds } from '../../../hooks/game/useGameSounds'
 import { useListing } from '../../../hooks/common/useListing'
 import { AboutPanel } from '../../learn/AboutPanel'
+import { stackFor } from '../../../game/views/stackView'
 
 interface PredictScreenProps {
   title: string
@@ -172,6 +173,12 @@ export function PredictScreen({
             listing={listing}
             anchor={game.anchor}
             vars={game.vars}
+            stack={stackFor(
+              game.steps,
+              playing && state.cursor > 0
+                ? game.steps[state.cursor - 1]
+                : undefined,
+            )}
             tutor={game.tutor}
             collapseOnSmall
           />

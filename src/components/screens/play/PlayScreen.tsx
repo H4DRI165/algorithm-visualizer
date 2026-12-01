@@ -23,6 +23,7 @@ import { useFlashAnchor } from '../../../hooks/game/useFlashAnchor'
 import { useGameSounds } from '../../../hooks/game/useGameSounds'
 import { useListing } from '../../../hooks/common/useListing'
 import { AboutPanel } from '../../learn/AboutPanel'
+import { stackFor } from '../../../game/views/stackView'
 
 export interface GameResult {
   stars: Stars
@@ -178,6 +179,10 @@ export function PlayScreen({
             anchor={game.anchor}
             flashAnchor={flashAnchor}
             vars={game.vars}
+            stack={stackFor(
+              game.steps,
+              playing ? game.steps[state.cursor] : undefined,
+            )}
             tutor={game.tutor}
             collapseOnSmall
           />

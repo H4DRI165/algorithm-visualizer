@@ -4,12 +4,15 @@ import { tutorNote, type Tutor } from '../../game/views/tutor'
 import { useLanguage } from '../../hooks/common/useLanguage'
 import { CodePanel } from './CodePanel'
 import { VariablesPanel } from './VariablesPanel'
+import { StackPanel } from './StackPanel'
 
 interface CodeViewProps {
   listing: CodeListing
   anchor?: string
   flashAnchor?: string
   vars?: Record<string, number>
+  /** Open calls of a recursive sort. Hidden when not given. */
+  stack?: readonly string[]
   /** Set after a wrong answer: highlights the line that explains it. */
   tutor?: Tutor
   collapseOnSmall?: boolean
@@ -20,6 +23,7 @@ export function CodeView({
   anchor,
   flashAnchor,
   vars,
+  stack,
   tutor,
   collapseOnSmall,
 }: CodeViewProps) {
@@ -43,6 +47,7 @@ export function CodeView({
         </p>
       )}
       <VariablesPanel vars={vars} />
+      {stack && <StackPanel frames={stack} />}
     </div>
   )
 }
