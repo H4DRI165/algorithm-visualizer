@@ -12,6 +12,7 @@ import { LEVELS } from './levels/levels'
 import { isUnlocked } from './levels/progress'
 import { parseShareHash, type ShareState } from './schemas/share'
 import { AboutScreen } from './components/screens/about/AboutScreen'
+import { MusicToggle } from './components/game/MusicToggle'
 
 type Screen =
   | { name: 'map' }
@@ -119,7 +120,10 @@ export default function App() {
 
       <div className="flex w-full max-w-7xl items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">Algorithm Visualizer</h1>
-        <SoundToggle />
+        <div className="flex gap-2">
+          <MusicToggle />
+          <SoundToggle />
+        </div>
       </div>
 
       <div
