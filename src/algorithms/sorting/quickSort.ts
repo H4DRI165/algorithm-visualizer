@@ -40,16 +40,26 @@ export function quickSort(
     let i = lo
     for (let j = lo; j < hi; j++) {
       const value = at(arr, j)
+      const toLeft = isOutOfOrder(pivot, value, order)
       steps.push({
         type: 'compare',
         anchor: 'compare',
         indices: [j, hi],
         msg: `Compare ${value} with the pivot ${pivot}`,
+        partition: toLeft
+          ? {
+              move: true,
+              msg: `${value} is ${comparative} than the pivot ${pivot}, so it belongs on the left`,
+            }
+          : {
+              move: false,
+              msg: `${value} is not ${comparative} than the pivot ${pivot}, so it stays on the right`,
+            },
         ptr: { i, j, pivot: hi },
         vars: { lo, hi, i, j },
       })
 
-      if (isOutOfOrder(pivot, value, order)) {
+      if (toLeft) {
         // Here the box at `i` holds the other side, so the values differ.
         if (i !== j) {
           arr[j] = at(arr, i)

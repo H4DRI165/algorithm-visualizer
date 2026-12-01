@@ -3,6 +3,7 @@ import {
   bubbleSortAlgorithm,
   getSortingAlgorithm,
   playAlgorithms,
+  swapAlgorithms,
 } from '../../../algorithms/registry'
 import type { Order } from '../../../algorithms/types'
 import { PRESETS, makePreset, type PresetId } from '../../../game/core/presets'
@@ -109,10 +110,9 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
     presetLabel,
     `${setup.size} boxes`,
   ].join(', ')
-  const shareModes =
-    algorithm.compareStyle === 'merge'
-      ? SHARE_MODES.filter((m) => m.id !== 'beat-the-algorithm')
-      : SHARE_MODES
+  const shareModes = swapAlgorithms.includes(algorithm)
+    ? SHARE_MODES
+    : SHARE_MODES.filter((m) => m.id !== 'beat-the-algorithm')
 
   useEffect(() => {
     if (!sheetOpen) return
@@ -125,8 +125,12 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
 
   function update(patch: Partial<Setup>) {
     const next = getSortingAlgorithm(patch.algorithmId ?? setup.algorithmId)
-    // Beat counts swaps, and merge sort has none.
-    if (next?.compareStyle === 'merge' && shareMode === 'beat-the-algorithm') {
+    // Beat counts swaps, so it is not offered for every algorithm.
+    if (
+      next &&
+      !swapAlgorithms.includes(next) &&
+      shareMode === 'beat-the-algorithm'
+    ) {
       setShareMode('be-the-algorithm')
     }
     setPuzzle(createPuzzle({ ...setup, ...patch }, puzzle.round + 1))

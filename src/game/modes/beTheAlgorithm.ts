@@ -7,6 +7,7 @@ export type ExpectedMove =
   | { type: 'swap'; indices: [number, number]; msg: string }
   | { type: 'select'; index: number; msg: string }
   | { type: 'take'; side: 'left' | 'right'; msg: string }
+  | { type: 'move'; msg: string }
 
 const DEFAULT_KEEP_MSG = 'This pair is already in order, so keep it'
 
@@ -53,7 +54,28 @@ function resolve(steps: readonly SortStep[], cursor: number): Resolved | null {
   }
 
   const next = steps[cursor + 1]
-  if (next?.type === 'swap' && sameIndices(next.indices, current.indices)) {
+  // Only a swap with the 'swap' anchor belongs to the compare before it.
+  // Other swaps (heap "extract", quick sort "place") are asked on their own.
+  const pairedSwap = next?.type === 'swap' && next.anchor === 'swap'
+
+  if (current.partition !== undefined) {
+    if (!current.partition.move) {
+      return {
+        expected: { type: 'keep', msg: current.partition.msg },
+        consumed: 1,
+      }
+    }
+    return {
+      expected: { type: 'move', msg: current.partition.msg },
+      consumed: pairedSwap ? 2 : 1,
+    }
+  }
+
+  if (
+    next?.type === 'swap' &&
+    pairedSwap &&
+    sameIndices(next.indices, current.indices)
+  ) {
     return {
       expected: { type: 'swap', indices: next.indices, msg: next.msg },
       consumed: 2,
@@ -104,6 +126,8 @@ function matches(move: Move, expected: ExpectedMove): boolean {
       return move.type === 'select' && move.index === expected.index
     case 'take':
       return move.type === 'take' && move.side === expected.side
+    case 'move':
+      return move.type === 'move'
   }
 }
 

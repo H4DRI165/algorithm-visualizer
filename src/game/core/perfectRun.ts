@@ -11,6 +11,7 @@ export function perfectMoves(steps: readonly SortStep[]): Move[] {
   while (k < steps.length) {
     const step = steps[k]
     const next = steps[k + 1]
+    const pairedSwap = next?.type === 'swap' && next.anchor === 'swap'
     if (step?.type === 'swap') {
       moves.push({ type: 'swap', indices: step.indices })
       k += 1
@@ -18,8 +19,17 @@ export function perfectMoves(steps: readonly SortStep[]): Move[] {
       if (step.take !== undefined) {
         moves.push({ type: 'take', side: step.take.side })
         k += 1
+      } else if (step.partition !== undefined) {
+        if (step.partition.move) {
+          moves.push({ type: 'move' })
+          k += pairedSwap ? 2 : 1
+        } else {
+          moves.push({ type: 'keep' })
+          k += 1
+        }
       } else if (
         next?.type === 'swap' &&
+        pairedSwap &&
         samePair(next.indices, step.indices)
       ) {
         moves.push({ type: 'swap', indices: step.indices })

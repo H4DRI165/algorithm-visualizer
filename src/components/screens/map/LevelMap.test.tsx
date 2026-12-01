@@ -58,7 +58,7 @@ describe('LevelMap', () => {
       screen.getByRole('button', { name: 'Level 2: Five Boxes, 1 of 3 stars' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Level 3:/ })).toBeEnabled()
-    expect(screen.getByText(/of 54/)).toHaveTextContent('Stars: 4 of 54')
+    expect(screen.getByText(/of 63/)).toHaveTextContent('Stars: 4 of 63')
   })
 
   it('tapping a node opens its details, and Play reports the id', async () => {

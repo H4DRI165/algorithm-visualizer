@@ -13,8 +13,10 @@ export type SortStep = BaseStep &
         type: 'compare'
         indices: [number, number]
         keepMsg?: string
-        /** Merge sort only: which box goes into the merged row. */
+        /** Merge sort and heap sort children: which box is taken. */
         take?: { side: 'left' | 'right'; msg: string }
+        /** Quick sort only: whether this box moves to the pivot's near side. */
+        partition?: { move: boolean; msg: string }
       }
     | { type: 'swap'; indices: [number, number] }
     | { type: 'select'; index: number }
