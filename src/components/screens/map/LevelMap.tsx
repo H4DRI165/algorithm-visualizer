@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { getSortingAlgorithm } from '../../../algorithms/registry'
 import type { GameMode } from '../../../game/core/types'
 import { BADGES, earnedBadgeIds } from '../../../levels/badges'
@@ -16,23 +16,34 @@ interface LevelMapProps {
   onAbout?: () => void
 }
 
-const NODE = 64
-const STEP_X = 150
-const PAD_X = 100
-const BASE_Y = 200
-const WAVE = 70
-const HEIGHT = 380
-
-const WORLD_NAMES: Record<string, string> = {
-  bubble: 'Bubble Sort',
-  insertion: 'Insertion Sort',
-  selection: 'Selection Sort',
-  merge: 'Merge Sort',
-  quick: 'Quick Sort',
-  heap: 'Heap Sort',
-  predict: 'Predict',
-  beat: 'Beat the algorithm',
-  race: 'Race',
+const WORLD_INFO: Record<string, { name: string; blurb: string }> = {
+  bubble: {
+    name: 'Bubble Sort',
+    blurb: 'Swap neighbours that are out of order.',
+  },
+  insertion: {
+    name: 'Insertion Sort',
+    blurb: 'Slide each box into the sorted part.',
+  },
+  selection: {
+    name: 'Selection Sort',
+    blurb: 'Find the smallest box and put it first.',
+  },
+  merge: {
+    name: 'Merge Sort',
+    blurb: 'Split in halves, then merge them back.',
+  },
+  quick: { name: 'Quick Sort', blurb: 'Split the boxes around a pivot.' },
+  heap: { name: 'Heap Sort', blurb: 'Build a heap, then take the top box.' },
+  predict: { name: 'Predict', blurb: 'Choose what the algorithm does next.' },
+  beat: {
+    name: 'Beat the algorithm',
+    blurb: 'Use fewer swaps than the algorithm.',
+  },
+  race: {
+    name: 'Race',
+    blurb: 'Guess which algorithm needs fewer operations.',
+  },
 }
 
 const MODE_TEXT: Record<GameMode, string> = {
@@ -49,17 +60,6 @@ function worldKey(level: LevelDef): string {
   return level.id.split('-')[0] ?? level.id
 }
 
-function nodePos(i: number): { x: number; y: number } {
-  return { x: PAD_X + i * STEP_X, y: BASE_Y + WAVE * Math.sin(i * 1.1) }
-}
-
-function segment(i: number): string {
-  const a = nodePos(i)
-  const b = nodePos(i + 1)
-  const mid = (b.x - a.x) / 2
-  return `M ${a.x} ${a.y} C ${a.x + mid} ${a.y}, ${b.x - mid} ${b.y}, ${b.x} ${b.y}`
-}
-
 function limit(n: number, noun: string): string {
   if (n === 0) return `no ${noun}s`
   return `up to ${n} ${noun}${n === 1 ? '' : 's'}`
@@ -69,6 +69,11 @@ function goalText(level: LevelDef): string {
   if (level.mode === 'race') return 'Guess right for 3 stars.'
   const noun = level.mode === 'beat-the-algorithm' ? 'extra swap' : 'mistake'
   return `3 stars: ${limit(level.stars.three, noun)}. 2 stars: ${limit(level.stars.two, noun)}.`
+}
+
+interface World {
+  key: string
+  entries: { level: LevelDef; number: number }[]
 }
 
 export function LevelMap({
@@ -83,7 +88,6 @@ export function LevelMap({
   const [confirming, setConfirming] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [trophiesOpen, setTrophiesOpen] = useState(false)
-  const scrollRef = useRef<HTMLDivElement>(null)
 
   const earned = new Set(earnedBadgeIds(progress, levels))
 
@@ -95,14 +99,8 @@ export function LevelMap({
     )
     return i === -1 ? Math.max(levels.length - 1, 0) : i
   }, [levels, progress])
-  const currentX = nodePos(currentIndex).x
-
-  // Start the map centred on the current level.
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el || typeof el.scrollTo !== 'function') return
-    el.scrollTo({ left: Math.max(0, currentX - el.clientWidth / 2) })
-  }, [currentX])
+  const currentLevel = levels[currentIndex]
+  const currentWorld = currentLevel ? worldKey(currentLevel) : undefined
 
   const closeSheets = () => {
     setSelectedId(null)
@@ -123,16 +121,17 @@ export function LevelMap({
   }, [sheetOpen])
 
   const worlds = useMemo(() => {
-    const out: { key: string; start: number }[] = []
-    levels.forEach((l, i) => {
-      if (out[out.length - 1]?.key !== worldKey(l)) {
-        out.push({ key: worldKey(l), start: i })
-      }
+    const out: World[] = []
+    levels.forEach((level, i) => {
+      const key = worldKey(level)
+      const entry = { level, number: i + 1 }
+      const last = out[out.length - 1]
+      if (last?.key === key) last.entries.push(entry)
+      else out.push({ key, entries: [entry] })
     })
     return out
   }, [levels])
 
-  const width = PAD_X * 2 + Math.max(levels.length - 1, 0) * STEP_X
   const selected = levels.find((l) => l.id === selectedId)
   const selectedNumber = selected ? levels.indexOf(selected) + 1 : 0
 
@@ -148,6 +147,27 @@ export function LevelMap({
           {levels.length * 3}
         </p>
       </div>
+
+      {currentLevel && (
+        <section
+          aria-label="Up next"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-800 p-4"
+        >
+          <div>
+            <p className="text-xs text-slate-400">
+              {`Up next: level ${currentIndex + 1}`}
+            </p>
+            <h3 className="text-lg font-semibold">{currentLevel.title}</h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelect(currentLevel.id)}
+            className="rounded-xl border-2 border-violet-400 bg-violet-600 px-6 py-2 font-bold text-white hover:bg-violet-500 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
+          >
+            Continue
+          </button>
+        </section>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -176,126 +196,103 @@ export function LevelMap({
         )}
       </div>
 
-      <div
-        ref={scrollRef}
-        className="overflow-x-auto rounded-2xl border border-slate-700 bg-gradient-to-b from-slate-800 to-slate-900"
-      >
-        <div className="relative" style={{ width, height: HEIGHT }}>
-          <svg
-            aria-hidden="true"
-            width={width}
-            height={HEIGHT}
-            className="absolute inset-0"
-          >
-            {levels.slice(0, -1).map((level, i) => {
-              const done = getStars(progress, level.id) >= 1
-              return (
-                <path
-                  key={level.id}
-                  d={segment(i)}
-                  fill="none"
-                  stroke={done ? '#ffffff' : '#64748b'}
-                  strokeWidth={done ? 4 : 3}
-                  strokeLinecap="round"
-                  strokeDasharray={done ? undefined : '2 10'}
-                />
-              )
-            })}
-          </svg>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {worlds.map((world) => {
+          const info = WORLD_INFO[world.key]
+          const name = info?.name ?? world.key
+          const worldStars = world.entries.reduce(
+            (sum, { level }) => sum + getStars(progress, level.id),
+            0,
+          )
+          const first = world.entries[0]
+          const open = first
+            ? isUnlocked(levels, progress, first.level.id)
+            : false
+          const isCurrentWorld = world.key === currentWorld
 
-          {worlds.map((world) => (
-            <div
+          return (
+            <section
               key={world.key}
-              aria-hidden="true"
-              className="absolute top-3 rounded-full border border-slate-600 bg-slate-900/70 px-3 py-1 text-xs text-slate-300"
-              style={{ left: nodePos(world.start).x - NODE / 2 }}
+              aria-label={name}
+              className={`flex flex-col gap-4 rounded-2xl border p-4 ${
+                isCurrentWorld
+                  ? 'border-sky-400 bg-slate-800'
+                  : 'border-slate-700 bg-slate-800/60'
+              } ${open ? '' : 'opacity-70'}`}
             >
-              {WORLD_NAMES[world.key] ?? world.key}
-            </div>
-          ))}
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-semibold">{name}</h3>
+                  {info && (
+                    <p className="text-xs text-slate-400">{info.blurb}</p>
+                  )}
+                </div>
+                <span className="shrink-0 text-xs text-amber-300">
+                  {`★ ${worldStars}/${world.entries.length * 3}`}
+                </span>
+              </div>
 
-          <ol aria-label="Levels" className="absolute inset-0">
-            {levels.map((level, i) => {
-              const unlocked = isUnlocked(levels, progress, level.id)
-              const stars = getStars(progress, level.id)
-              const { x, y } = nodePos(i)
-              const isCurrent = i === currentIndex && unlocked
-              let tone = 'border-slate-600 bg-slate-800 text-slate-500'
-              if (stars > 0) tone = 'border-white bg-white text-slate-900'
-              else if (unlocked) tone = 'border-white bg-slate-700 text-white'
-              return (
-                <li
-                  key={level.id}
-                  className="absolute flex -translate-x-1/2 flex-col items-center gap-1"
-                  style={{ left: x, top: y - NODE / 2 }}
-                >
-                  <button
-                    type="button"
-                    disabled={!unlocked}
-                    aria-label={`Level ${i + 1}: ${level.title}, ${
-                      unlocked ? `${stars} of 3 stars` : 'locked'
-                    }`}
-                    onClick={() => {
-                      setTrophiesOpen(false)
-                      setSelectedId(level.id)
-                    }}
-                    style={{ width: NODE, height: NODE }}
-                    className={`flex items-center justify-center rounded-full border-4 text-lg font-bold focus:outline-2 focus:outline-offset-2 focus:outline-sky-400 disabled:cursor-not-allowed ${tone} ${
-                      level.id === selectedId
-                        ? 'ring-4 ring-sky-400'
-                        : isCurrent
-                          ? 'ring-4 ring-sky-400/40 motion-safe:animate-pulse'
-                          : ''
-                    }`}
-                  >
-                    <span aria-hidden="true">{unlocked ? i + 1 : '🔒'}</span>
-                  </button>
-                  <span
-                    aria-hidden="true"
-                    className="w-28 truncate text-center text-xs text-slate-300"
-                  >
-                    {level.title}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="h-4 text-xs text-amber-300"
-                  >
-                    {unlocked && stars > 0
-                      ? `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`
-                      : ''}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
+              <ol
+                aria-label={`${name} levels`}
+                className="flex flex-wrap gap-x-5 gap-y-4"
+              >
+                {world.entries.map(({ level, number }) => {
+                  const unlocked = isUnlocked(levels, progress, level.id)
+                  const stars = getStars(progress, level.id)
+                  const isCurrent = number - 1 === currentIndex && unlocked
+                  let tone = 'border-slate-600 bg-slate-800 text-slate-500'
+                  if (stars > 0) tone = 'border-white bg-white text-slate-900'
+                  else if (unlocked)
+                    tone = 'border-white bg-slate-700 text-white'
+                  return (
+                    <li
+                      key={level.id}
+                      className="flex w-24 flex-col items-center gap-1"
+                    >
+                      <button
+                        type="button"
+                        disabled={!unlocked}
+                        aria-label={`Level ${number}: ${level.title}, ${
+                          unlocked ? `${stars} of 3 stars` : 'locked'
+                        }`}
+                        onClick={() => {
+                          setTrophiesOpen(false)
+                          setSelectedId(level.id)
+                        }}
+                        className={`flex h-14 w-14 items-center justify-center rounded-full border-4 text-lg font-bold focus:outline-2 focus:outline-offset-2 focus:outline-sky-400 disabled:cursor-not-allowed ${tone} ${
+                          level.id === selectedId
+                            ? 'ring-4 ring-sky-400'
+                            : isCurrent
+                              ? 'ring-4 ring-sky-400/40 motion-safe:animate-pulse'
+                              : ''
+                        }`}
+                      >
+                        <span aria-hidden="true">
+                          {unlocked ? number : '🔒'}
+                        </span>
+                      </button>
+                      <span
+                        aria-hidden="true"
+                        className="min-h-8 text-center text-xs leading-tight text-slate-300"
+                      >
+                        {level.title}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-4 text-xs text-amber-300"
+                      >
+                        {unlocked && stars > 0
+                          ? `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`
+                          : ''}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
+          )
+        })}
       </div>
-
-      {levels[currentIndex] && (
-        <section
-          aria-label="Up next"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-800 p-4"
-        >
-          <div>
-            <p className="text-xs text-slate-400">
-              {`Up next: level ${currentIndex + 1}`}
-            </p>
-            <h3 className="text-lg font-semibold">
-              {levels[currentIndex]?.title}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              const next = levels[currentIndex]
-              if (next) onSelect(next.id)
-            }}
-            className="rounded-xl border-2 border-violet-400 bg-violet-600 px-6 py-2 font-bold text-white hover:bg-violet-500 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
-          >
-            Continue
-          </button>
-        </section>
-      )}
 
       <p className="text-sm text-slate-400">
         Finish a level to unlock the next one. Fewer mistakes earn more stars.

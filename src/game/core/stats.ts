@@ -1,10 +1,11 @@
 import type { SortingAlgorithm } from '../../algorithms/registry'
 import type { Order } from '../../algorithms/types'
+import { opCounters } from '../../algorithms/sorting/opCounts'
 import { PRESETS, makePreset, type PresetId, type Rng } from './presets'
 import { countWork } from '../modes/race'
 import { MAX_BOXES } from '../../schemas/boxes'
 
-export const SCALING_SIZES: readonly number[] = [5, 10, 20, 30, 40, 50]
+export const SCALING_SIZES: readonly number[] = [10, 50, 100, 250, 500, 1000]
 export const SHAPES: readonly PresetId[] = [
   'sorted',
   'nearly-sorted',
@@ -12,6 +13,13 @@ export const SHAPES: readonly PresetId[] = [
   'reversed',
 ]
 export const SAMPLES = 20
+
+/** Big lists cost more to count, so they get fewer samples. */
+export function samplesFor(size: number): number {
+  if (size <= 100) return SAMPLES
+  if (size <= 250) return 10
+  return 5
+}
 
 /** Small seeded generator so the charts show the same numbers every time. */
 export function seededRng(seed: number): Rng {
@@ -46,6 +54,18 @@ function sampleInputs(
   )
 }
 
+/** The fast counter when there is one, otherwise the step generator. */
+function opsFor(
+  algorithm: SortingAlgorithm,
+  input: readonly number[],
+  order: Order,
+): number {
+  const counter = opCounters[algorithm.id]
+  return counter
+    ? counter(input, order)
+    : countWork(algorithm.run(input, { order }))
+}
+
 function averageWork(
   algorithm: SortingAlgorithm,
   inputs: readonly number[][],
@@ -53,7 +73,7 @@ function averageWork(
 ): number {
   if (inputs.length === 0) return 0
   const total = inputs.reduce(
-    (sum, input) => sum + countWork(algorithm.run(input, { order })),
+    (sum, input) => sum + opsFor(algorithm, input, order),
     0,
   )
   return round1(total / inputs.length)
@@ -65,15 +85,15 @@ export interface Series {
   values: number[]
 }
 
-/** Average operations (comparisons + swaps) per list size, on random lists. */
+/** Average operations (comparisons + swaps + writes) per list size, on random lists. */
 export function scalingSeries(
   algorithms: readonly SortingAlgorithm[],
   sizes: readonly number[] = SCALING_SIZES,
   order: Order = 'asc',
-  samples: number = SAMPLES,
+  samples?: number,
 ): Series[] {
   const inputsBySize = sizes.map((n) =>
-    sampleInputs('random', n, order, samples),
+    sampleInputs('random', n, order, samples ?? samplesFor(n)),
   )
   return algorithms.map((algorithm) => ({
     id: algorithm.id,

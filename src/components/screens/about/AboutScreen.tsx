@@ -8,8 +8,8 @@ import {
 import { BarChart } from '../../about/BarChart'
 import { DataTable } from '../../about/DataTable'
 import { Legend } from '../../about/Legend'
-import { LineChart } from '../../about/LineChart'
 import { MiniSort } from '../../about/MiniSort'
+import { ScalingSection } from '../../about/ScalingSection'
 
 interface AboutScreenProps {
   onBack: () => void
@@ -20,17 +20,6 @@ const BAR_SIZE = 8
 export function AboutScreen({ onBack }: AboutScreenProps) {
   const series = useMemo(() => scalingSeries(sortingAlgorithms), [])
   const rows = useMemo(() => shapeRows(sortingAlgorithms, BAR_SIZE), [])
-
-  const lastSize = SCALING_SIZES[SCALING_SIZES.length - 1] ?? 0
-  const leader = series.reduce<(typeof series)[number] | undefined>(
-    (best, s) => {
-      const value = s.values[s.values.length - 1] ?? Infinity
-      const bestValue = best?.values[best.values.length - 1] ?? Infinity
-      return value < bestValue ? s : best
-    },
-    undefined,
-  )
-  const leaderValue = leader?.values[leader.values.length - 1]
 
   return (
     <div className="flex w-full max-w-7xl flex-col items-start gap-8">
@@ -100,38 +89,7 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
         })}
       </ul>
 
-      <section
-        aria-labelledby="about-scaling"
-        className="flex w-full flex-col gap-3 rounded-xl border border-slate-700 bg-slate-800 p-4"
-      >
-        <h3 id="about-scaling" className="text-lg font-semibold">
-          Operations as the list grows
-        </h3>
-        <p className="text-sm text-slate-300">
-          Operations are comparisons, swaps and writes. Each point is the
-          average over 20 random lists, and every algorithm sorts the same
-          lists.
-        </p>
-        <Legend items={series} />
-        <LineChart
-          sizes={SCALING_SIZES}
-          series={series}
-          label="Line chart: average operations for each algorithm from 5 to 50 boxes"
-        />
-        {leader && leaderValue !== undefined && (
-          <p className="text-sm text-slate-200">
-            {`At ${lastSize} boxes, ${leader.name} needs the fewest operations on average (${leaderValue}).`}
-          </p>
-        )}
-        <DataTable
-          caption="Average operations by number of boxes"
-          columns={['Boxes', ...series.map((s) => s.name)]}
-          rows={SCALING_SIZES.map((n, i) => [
-            n,
-            ...series.map((s) => s.values[i] ?? 0),
-          ])}
-        />
-      </section>
+      <ScalingSection sizes={SCALING_SIZES} series={series} />
 
       <section
         aria-labelledby="about-shapes"

@@ -4,20 +4,59 @@ import type { Move } from '../core/types'
 export interface PromptOption {
   id: 'swap' | 'keep' | 'select' | 'left' | 'right' | 'move'
   label: string
+  /** A few words under the label, such as "Yes" or "91 goes first". */
+  detail?: string
   shortcut: string
   move: Move
 }
 
 export interface Prompt {
+  /** A short name for this kind of decision, shown above the question. */
+  title: string
   question: string
   options: PromptOption[]
 }
 
-const KEEP: PromptOption = {
+type BaseOption = Omit<PromptOption, 'detail'>
+
+const KEEP: BaseOption = {
   id: 'keep',
   label: 'Keep',
   shortcut: 'K',
   move: { type: 'keep' },
+}
+
+function option(base: BaseOption, detail: string | null): PromptOption {
+  return detail === null ? base : { ...base, detail }
+}
+
+function show(
+  values: readonly number[],
+  index: number | undefined,
+): string | null {
+  const value = index === undefined ? undefined : values[index]
+  return value === undefined ? null : String(value)
+}
+
+function titleFor(style: CompareStyle, step: SortStep, order: Order): string {
+  const bigger = order === 'asc' ? 'bigger' : 'smaller'
+  const extreme = order === 'asc' ? 'smallest' : 'largest'
+  switch (style) {
+    case 'swap':
+      return 'Compare neighbours'
+    case 'smallest':
+      return step.type === 'swap'
+        ? 'Move it into place'
+        : `Look for the ${extreme}`
+    case 'merge':
+      return 'Merge the two groups'
+    case 'partition':
+      return step.type === 'swap' ? 'Place the pivot' : 'Split around the pivot'
+    case 'heap':
+      if (step.anchor === 'compareChild') return `Find the ${bigger} child`
+      if (step.anchor === 'extract') return 'Move the top to the end'
+      return 'Compare parent and child'
+  }
 }
 
 export function getPrompt(
@@ -25,108 +64,161 @@ export function getPrompt(
   cursor: number,
   style: CompareStyle,
   order: Order,
+  /** The board values before this step. Used to put numbers in the text. */
+  values: readonly number[] = [],
 ): Prompt | null {
   const current = steps[cursor]
   if (current === undefined) return null
+  const title = titleFor(style, current, order)
 
   if (current.type === 'swap') {
+    const a = show(values, current.indices[0])
+    const b = show(values, current.indices[1])
     return {
+      title,
       question: `${current.msg}.`,
       options: [
-        {
-          id: 'swap',
-          label: 'Swap',
-          shortcut: 'S',
-          move: { type: 'swap', indices: current.indices },
-        },
+        option(
+          {
+            id: 'swap',
+            label: 'Swap',
+            shortcut: 'S',
+            move: { type: 'swap', indices: current.indices },
+          },
+          a !== null && b !== null ? `${a} ↔ ${b}` : null,
+        ),
       ],
     }
   }
 
   if (current.type !== 'compare') return null
 
+  const left = show(values, current.indices[0])
+  const right = show(values, current.indices[1])
+  const known = left !== null && right !== null
+  const bigger = order === 'asc' ? 'bigger' : 'smaller'
+  const smaller = order === 'asc' ? 'smaller' : 'larger'
+
   if (style === 'merge') {
     return {
-      question: `${current.msg}. Which box goes into the merged row next?`,
+      title,
+      question: `Which front box is ${smaller}?`,
       options: [
-        {
-          id: 'left',
-          label: 'Take left',
-          shortcut: 'L',
-          move: { type: 'take', side: 'left' },
-        },
-        {
-          id: 'right',
-          label: 'Take right',
-          shortcut: 'R',
-          move: { type: 'take', side: 'right' },
-        },
+        option(
+          {
+            id: 'left',
+            label: 'Take left',
+            shortcut: 'L',
+            move: { type: 'take', side: 'left' },
+          },
+          left !== null ? `${left} goes first` : null,
+        ),
+        option(
+          {
+            id: 'right',
+            label: 'Take right',
+            shortcut: 'R',
+            move: { type: 'take', side: 'right' },
+          },
+          right !== null ? `${right} goes first` : null,
+        ),
       ],
     }
   }
 
   if (style === 'heap' && current.take !== undefined) {
-    const word = order === 'asc' ? 'bigger' : 'smaller'
     return {
-      question: `${current.msg}. Which child is the ${word} one?`,
+      title,
+      question: known
+        ? `Which child is ${bigger}?`
+        : `${current.msg}. Which child is the ${bigger} one?`,
       options: [
-        {
-          id: 'left',
-          label: 'Left child',
-          shortcut: 'L',
-          move: { type: 'take', side: 'left' },
-        },
-        {
-          id: 'right',
-          label: 'Right child',
-          shortcut: 'R',
-          move: { type: 'take', side: 'right' },
-        },
+        option(
+          {
+            id: 'left',
+            label: 'Left child',
+            shortcut: 'L',
+            move: { type: 'take', side: 'left' },
+          },
+          left,
+        ),
+        option(
+          {
+            id: 'right',
+            label: 'Right child',
+            shortcut: 'R',
+            move: { type: 'take', side: 'right' },
+          },
+          right,
+        ),
       ],
     }
   }
 
   if (style === 'swap' || style === 'heap') {
+    let question = `${current.msg}. Should these two swap?`
+    if (known) {
+      question =
+        style === 'heap'
+          ? `Is the child ${right} ${bigger} than the parent ${left}?`
+          : `Is ${left} ${bigger} than ${right}?`
+    }
     return {
-      question: `${current.msg}. Should these two swap?`,
+      title,
+      question,
       options: [
-        {
-          id: 'swap',
-          label: 'Swap',
-          shortcut: 'S',
-          move: { type: 'swap', indices: current.indices },
-        },
-        KEEP,
+        option(
+          {
+            id: 'swap',
+            label: 'Swap',
+            shortcut: 'S',
+            move: { type: 'swap', indices: current.indices },
+          },
+          known ? 'Yes' : null,
+        ),
+        option(KEEP, known ? 'No' : null),
       ],
     }
   }
 
   if (style === 'partition') {
     return {
-      question: `${current.msg}. Does this box belong on the left of the pivot?`,
+      title,
+      question: known
+        ? `Is ${left} ${smaller} than the pivot ${right}?`
+        : `${current.msg}. Does this box belong on the left of the pivot?`,
       options: [
-        {
-          id: 'move',
-          label: 'Move left',
-          shortcut: 'M',
-          move: { type: 'move' },
-        },
-        KEEP,
+        option(
+          {
+            id: 'move',
+            label: 'Move left',
+            shortcut: 'M',
+            move: { type: 'move' },
+          },
+          known ? 'Yes, goes left' : null,
+        ),
+        option(KEEP, known ? 'No, stays right' : null),
       ],
     }
   }
 
   const word = order === 'asc' ? 'smallest' : 'largest'
   return {
-    question: `${current.msg}. Is the right box the new ${word}?`,
+    title,
+    question: known
+      ? `Is ${right} ${smaller} than ${left}?`
+      : `${current.msg}. Is the right box the new ${word}?`,
     options: [
-      {
-        id: 'select',
-        label: `New ${word}`,
-        shortcut: 'N',
-        move: { type: 'select', index: current.indices[1] },
-      },
-      KEEP,
+      option(
+        {
+          id: 'select',
+          label: `New ${word}`,
+          shortcut: 'N',
+          move: { type: 'select', index: current.indices[1] },
+        },
+        known ? 'Yes' : null,
+      ),
+      option(KEEP, known ? 'No' : null),
     ],
   }
 }
@@ -134,7 +226,7 @@ export function getPrompt(
 export function getFallbackHint(style: CompareStyle, order: Order): string {
   if (style === 'merge') {
     const side = order === 'asc' ? 'smaller' : 'larger'
-    return `Take the ${side} of the two boxes. If they are equal, take the left one.`
+    return `Each group is already in order, so only the front boxes matter. Take the ${side} one. If they are equal, take the left one.`
   }
   if (style === 'partition') {
     const side = order === 'asc' ? 'smaller' : 'larger'

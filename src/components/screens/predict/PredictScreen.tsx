@@ -23,6 +23,8 @@ import { useGameSounds } from '../../../hooks/game/useGameSounds'
 import { useListing } from '../../../hooks/common/useListing'
 import { AboutPanel } from '../../learn/AboutPanel'
 import { stackFor } from '../../../game/views/stackView'
+import { EndPanel } from '../../game/EndPanel'
+import { PromptCard } from '../../game/PromptCard'
 
 interface PredictScreenProps {
   title: string
@@ -123,48 +125,41 @@ export function PredictScreen({
           <>
             <Board values={game.values} states={game.states} />
 
-            <Feedback result={state.lastResult} fallback={START_HINT} />
+            <Feedback result={state.lastResult} fallback="" />
 
             {playing ? (
               prompt && (
-                <>
-                  <p className="text-center text-lg text-slate-100">
-                    {prompt.question}
-                  </p>
+                <PromptCard
+                  eyebrow="Predict the next step"
+                  question={prompt.question}
+                  note={START_HINT}
+                >
                   <PredictCards options={prompt.options} onChoose={play} />
-                </>
+                </PromptCard>
               )
             ) : (
-              <div className="flex flex-col items-center gap-3 rounded-lg border border-slate-700 bg-slate-800 p-4">
-                <p className="text-lg font-semibold">
-                  {state.status === 'won' ? 'Level complete!' : 'Out of lives'}
-                </p>
-                <span
-                  role="img"
-                  aria-label={`${game.stars} of 3 stars`}
-                  className="text-2xl text-amber-300"
+              <EndPanel
+                title={
+                  state.status === 'won' ? 'Level complete!' : 'Out of lives'
+                }
+                stars={game.stars}
+              >
+                {endActions}
+                <button
+                  type="button"
+                  onClick={game.restart}
+                  className="rounded-lg border-2 border-sky-400 bg-sky-500/20 px-6 py-2 font-semibold hover:bg-sky-500/30 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
                 >
-                  {'★'.repeat(game.stars)}
-                  {'☆'.repeat(3 - game.stars)}
-                </span>
-                <div className="flex flex-wrap justify-center gap-3">
-                  {endActions}
-                  <button
-                    type="button"
-                    onClick={game.restart}
-                    className="rounded-lg border-2 border-sky-400 bg-sky-500/20 px-6 py-2 font-semibold hover:bg-sky-500/30 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
-                  >
-                    Play again
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setWatchFrom(0)}
-                    className="rounded-lg border-2 border-slate-500 px-6 py-2 font-semibold hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
-                  >
-                    Watch replay
-                  </button>
-                </div>
-              </div>
+                  Play again
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWatchFrom(0)}
+                  className="rounded-lg border-2 border-slate-500 px-6 py-2 font-semibold hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
+                >
+                  Watch replay
+                </button>
+              </EndPanel>
             )}
           </>
         }

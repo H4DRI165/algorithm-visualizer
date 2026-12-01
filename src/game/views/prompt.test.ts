@@ -72,9 +72,7 @@ describe('getFallbackHint', () => {
 describe('getPrompt for merge sort', () => {
   it('asks which box goes into the merged row next', () => {
     const prompt = getPrompt(merge, 0, 'merge', 'asc')
-    expect(prompt?.question).toBe(
-      'Compare 3 and 1. Which box goes into the merged row next?',
-    )
+    expect(prompt?.question).toBe('Which front box is smaller?')
     expect(prompt?.options.map((o) => o.id)).toEqual(['left', 'right'])
     expect(prompt?.options[1]?.move).toEqual({ type: 'take', side: 'right' })
   })

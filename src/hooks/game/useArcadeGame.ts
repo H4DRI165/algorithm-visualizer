@@ -19,6 +19,7 @@ import { getBoardView } from '../../game/views/boardView'
 import type { Rng } from '../../game/core/presets'
 import { getFallbackHint, getPrompt } from '../../game/views/prompt'
 import type { Move } from '../../game/core/types'
+import { zonesFor } from '../../game/views/zones'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }
@@ -67,9 +68,22 @@ export function useArcadeGame(
   const prompt = useMemo(
     () =>
       playing
-        ? getPrompt(steps, game.cursor, algorithm.compareStyle, round.order)
+        ? getPrompt(
+            steps,
+            game.cursor,
+            algorithm.compareStyle,
+            round.order,
+            view.values,
+          )
         : null,
-    [playing, steps, game.cursor, algorithm.compareStyle, round.order],
+    [
+      playing,
+      steps,
+      game.cursor,
+      algorithm.compareStyle,
+      round.order,
+      view.values,
+    ],
   )
 
   const current = playing ? steps[game.cursor] : undefined
@@ -100,6 +114,8 @@ export function useArcadeGame(
     states: view.states,
     anchor: current?.anchor,
     vars: current?.vars,
+    zones: zonesFor(current, view.values.length),
+    ptr: current?.ptr,
     prompt,
     hint: getFallbackHint(algorithm.compareStyle, round.order),
     play,
