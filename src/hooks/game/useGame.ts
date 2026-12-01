@@ -17,6 +17,7 @@ import {
 
 import type { GameState, Move } from '../../game/core/types'
 import { getTutor } from '../../game/views/tutor'
+import { zonesFor } from '../../game/views/zones'
 
 type Action =
   | { type: 'move'; move: Move; steps: readonly SortStep[] }
@@ -60,9 +61,15 @@ export function useGame(
   const prompt = useMemo(
     () =>
       playing
-        ? getPrompt(steps, state.cursor, algorithm.compareStyle, order)
+        ? getPrompt(
+            steps,
+            state.cursor,
+            algorithm.compareStyle,
+            order,
+            view.values,
+          )
         : null,
-    [playing, steps, state.cursor, algorithm.compareStyle, order],
+    [playing, steps, state.cursor, algorithm.compareStyle, order, view.values],
   )
 
   const current = playing ? steps[state.cursor] : undefined
@@ -93,6 +100,7 @@ export function useGame(
     anchor: current?.anchor,
     vars: current?.vars,
     ptr: current?.ptr,
+    zones: zonesFor(current, view.values.length),
     tutor,
     prompt,
     hint: getFallbackHint(algorithm.compareStyle, order),

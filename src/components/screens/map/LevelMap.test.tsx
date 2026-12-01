@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { LEVELS } from '../../../levels/levels'
@@ -25,9 +25,7 @@ function setup(progress = emptyProgress()) {
 }
 
 function levelItems() {
-  return screen
-    .getByRole('list', { name: 'Levels' })
-    .querySelectorAll(':scope > li')
+  return screen.getAllByRole('button', { name: /^Level \d+:/ })
 }
 
 describe('LevelMap', () => {
@@ -156,5 +154,16 @@ describe('LevelMap', () => {
     expect(
       screen.getByRole('button', { name: 'Trophy room, 2 of 7 earned' }),
     ).toBeInTheDocument()
+  })
+
+  it('groups the levels into world cards', () => {
+    setup()
+    const bubble = screen.getByRole('region', { name: 'Bubble Sort' })
+    expect(within(bubble).getAllByRole('button')).toHaveLength(3)
+    expect(
+      within(screen.getByRole('region', { name: 'Race' })).getAllByRole(
+        'button',
+      ),
+    ).toHaveLength(3)
   })
 })

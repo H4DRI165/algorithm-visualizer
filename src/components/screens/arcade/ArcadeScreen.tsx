@@ -12,6 +12,8 @@ import { SplitLayout } from '../../layout/SplitLayout'
 import { useGameSounds } from '../../../hooks/game/useGameSounds'
 import { useListing } from '../../../hooks/common/useListing'
 import { stackFor } from '../../../game/views/stackView'
+import { PromptCard } from '../../game/PromptCard'
+import { HeapTree } from '../../board/HeapTree'
 
 interface ArcadeScreenProps {
   /** Best score saved so far. */
@@ -114,15 +116,28 @@ export function ArcadeScreen({
         <SplitLayout
           board={
             <>
-              <Board values={game.values} states={game.states} />
+              <Board
+                values={game.values}
+                states={game.states}
+                pointers={game.ptr}
+                zones={game.zones}
+              />
+              {algorithm.compareStyle === 'heap' && (
+                <HeapTree
+                  values={game.values}
+                  states={game.states}
+                  pointers={game.ptr}
+                />
+              )}
 
               {status === 'playing' && prompt && (
-                <>
-                  <p className="text-center text-slate-300">
-                    {prompt.question}
-                  </p>
+                <PromptCard
+                  eyebrow={prompt.title}
+                  question={prompt.question}
+                  note={`Rule: ${game.hint}`}
+                >
                   <PlayControls options={prompt.options} onChoose={play} />
-                </>
+                </PromptCard>
               )}
 
               {status === 'cleared' && (
@@ -163,7 +178,7 @@ export function ArcadeScreen({
                 </div>
               )}
 
-              <Feedback result={run.lastResult} fallback={game.hint} />
+              <Feedback result={run.lastResult} fallback="" />
             </>
           }
           code={
