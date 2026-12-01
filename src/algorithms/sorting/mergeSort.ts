@@ -9,6 +9,7 @@ export function mergeSort(
   const arr = [...input]
   const steps: SortStep[] = []
   const stack: string[] = []
+  const word = order === 'asc' ? 'smaller' : 'larger'
 
   function emit(step: SortStep): void {
     steps.push({ ...step, stack: [...stack] })
@@ -30,8 +31,14 @@ export function mergeSort(
         indices: [i, j],
         msg: `Compare ${a} and ${b}`,
         take: right
-          ? { side: 'right', msg: `${b} must go first, so take the right box` }
-          : { side: 'left', msg: `${a} can go first, so take the left box` },
+          ? {
+              side: 'right',
+              msg: `${b} is ${word} than ${a}, so it goes first. Take the right box`,
+            }
+          : {
+              side: 'left',
+              msg: `${a} is ${word} than ${b} or equal to it, so it goes first. Take the left box`,
+            },
         ptr: { i, j },
         vars: { lo, mid, hi, i, j },
       })

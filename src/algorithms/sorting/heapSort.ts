@@ -37,6 +37,7 @@ export function heapSort(
                 side: 'left',
                 msg: `${right} is not ${bigger} than ${left}, so pick the left child`,
               },
+          ptr: { parent: i, left: big, right: big + 1 },
           vars: { i, big, end },
         })
         if (pickRight) big++
@@ -50,6 +51,7 @@ export function heapSort(
         indices: [i, big],
         msg: `Compare the parent ${parent} with its ${hasRight ? `${bigger} ` : ''}child ${child}`,
         keepMsg: `${child} is not ${bigger} than ${parent}, so ${parent} stays`,
+        ptr: { parent: i, child: big },
         vars: { i, big, end },
       })
 
@@ -62,6 +64,7 @@ export function heapSort(
         anchor: 'swap',
         indices: [i, big],
         msg: `${child} is ${bigger} than ${parent}, so swap them`,
+        ptr: { parent: i, child: big },
         vars: { i, big, end },
       })
       i = big

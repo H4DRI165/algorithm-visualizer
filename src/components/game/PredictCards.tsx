@@ -10,7 +10,8 @@ const cardClass =
 
 export function PredictCards({ options, onChoose }: PredictCardsProps) {
   return (
-    <div className="sticky bottom-3 z-10 flex flex-col gap-2 rounded-2xl border border-slate-600 bg-slate-800/95 p-3 shadow-lg backdrop-blur">
+    <div className="flex flex-col gap-2">
+      {' '}
       {options.map((option, i) => (
         <button
           key={option.id}
