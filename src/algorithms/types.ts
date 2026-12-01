@@ -5,6 +5,8 @@ export interface BaseStep {
   msg: string
   ptr?: Record<string, number>
   vars?: Record<string, number>
+  /** Recursive sorts only: the open calls, oldest first, such as "mergeSort(0, 4)". */
+  stack?: string[]
 }
 
 export type SortStep = BaseStep &
