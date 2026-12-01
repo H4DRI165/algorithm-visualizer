@@ -4,11 +4,14 @@ import { makePreset, type PresetId, type Rng } from '../core/presets'
 import { DEFAULT_LIVES } from '../core/scoring'
 import type { GameState, Move } from '../core/types'
 
-/** Algorithms that Arcade can pick from. Merge/quick/heap come later. */
+/** Algorithms that Arcade can pick from. Every sort has a Be the algorithm move. */
 export const ARCADE_ALGORITHM_IDS: readonly string[] = [
   'bubble-sort',
   'selection-sort',
   'insertion-sort',
+  'merge-sort',
+  'quick-sort',
+  'heap-sort',
 ]
 
 export const MIN_ARCADE_SIZE = 3
