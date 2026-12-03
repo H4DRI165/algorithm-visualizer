@@ -32,6 +32,7 @@ Version 0.10 · Draft · Updated December 2, 2026
 - **Audio is a bonus, never a dependency. (decided)** Sound effects (`audio/tone.ts`) and music (`audio/music.ts`) are off by default, play at a low fixed volume, remember only an explicit "on", and swallow every Web Audio error so the game never breaks.
 - **Fast op counters for the charts.** The About charts go up to 1000 boxes, so `algorithms/sorting/opCounts.ts` counts operations without building steps. A test proves each counter equals `countWork(run(input))`, and another fails if a sort has no counter.
 - **Prompts use the board values.** `getPrompt` gets the values before the step, so questions read "Is 2 bigger than 1?" with Yes/No details. Without values it falls back to the long wording ("Compare 2 and 1. Should these two swap?").
+- **Searching is a parallel track, not a generalization of sorting. (decided)** `SearchStep` (`algorithms/searching/types.ts`) and `searchRegistry.ts` sit beside the sorting types. Both searches share four moves: `compare`, `discard` (an inclusive range), `found`, `missing`. Linear search discards one box at a time, so every view treats both searches the same way. We reuse only `AlgorithmDef`, `BaseStep`, `CodeListing`, `usePlayback` and `Board`. `LevelDef`, `ShareState`, Arcade and Practice are extended in a later slice.
 
 ## 3. Screens
 
@@ -96,6 +97,8 @@ src/
   algorithms/   types.ts, utils.ts, registry.ts (algorithms + explanations)
     sorting/    bubble, selection, insertion, merge, quick, heap (+ tests, callStack.test)
                 opCounts.ts (fast operation counters, + test)
+    searching/  linear, binary, types.ts (+ tests)
+    searchRegistry.ts (searching algorithms + explanations)
   audio/        sound.ts (setting), tone.ts (effects), music.ts (setting + loop)
   code/         listing.ts, language.ts, one TS listing per sort
     python/     the 6 Python listings
@@ -125,7 +128,7 @@ src/
                 useListing, keyboard (+ tests)
   levels/       levels.ts, types.ts, progress.ts, badges.ts
   schemas/      boxes.ts, progress.ts, share.ts
-  test/         setup.ts, sortContract.ts (shared test helpers)
+  test/         setup.ts, sortContract.ts, searchContract.ts (shared test helpers)
   App.tsx, main.tsx, index.css
 ```
 
@@ -250,7 +253,7 @@ type Rng = () => number // injectable randomness for tests
 | 15      | More languages (Python, Java)                                  | Done                                                                                |
 | 15b     | Restructure and cleanup                                        | Done                                                                                |
 | 16      | Merge, quick, heap, call-stack panel, Be the algorithm for all | Done                                                                                |
-| 17      | Searching (linear, binary)                                     | Next                                                                                |
+| 17      | Searching (linear, binary)                                     | In progress: algorithm layer done. Listings, views, screens, levels to do           |
 | 18      | Pathfinding                                                    | To do                                                                               |
 | 19      | Release                                                        | Partly done: README, Vercel deploy, CI audit and Dependabot done. GIF and CSP to do |
 

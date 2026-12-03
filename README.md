@@ -106,17 +106,17 @@ For the full design, decisions and data model, see [`docs/Algorithm_Visualizer_P
 
 ## Roadmap
 
-| Phase                                                     | Status  |
-| --------------------------------------------------------- | ------- |
-| Sorting: bubble, selection, insertion, merge, quick, heap | Done    |
-| Game modes: Be the algorithm, Predict, Beat, Race         | Done    |
-| Levels, stars, badges, Arcade, Practice, share links      | Done    |
-| Watch screen, step log, call-stack panel, About screens   | Done    |
-| Code listings in TypeScript, Python and Java              | Done    |
-| Sound effects and background music                        | Done    |
-| Deploy on Vercel, CI with `npm audit`, Dependabot         | Done    |
-| Searching algorithms (linear, binary)                     | Planned |
-| Pathfinding algorithms                                    | Planned |
-| Release polish: demo GIF, security headers (CSP)          | Planned |
+| Phase                                                     | Status      |
+| --------------------------------------------------------- | ----------- |
+| Sorting: bubble, selection, insertion, merge, quick, heap | Done        |
+| Game modes: Be the algorithm, Predict, Beat, Race         | Done        |
+| Levels, stars, badges, Arcade, Practice, share links      | Done        |
+| Watch screen, step log, call-stack panel, About screens   | Done        |
+| Code listings in TypeScript, Python and Java              | Done        |
+| Sound effects and background music                        | Done        |
+| Deploy on Vercel, CI with `npm audit`, Dependabot         | Done        |
+| Searching algorithms (linear, binary)                     | In progress |
+| Pathfinding algorithms                                    | Planned     |
+| Release polish: demo GIF, security headers (CSP)          | Planned     |
 
 Also planned: a stricter security lint rule set (`eslint-plugin-security`).
