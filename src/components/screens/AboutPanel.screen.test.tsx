@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { BeatScreen } from './beat/BeatScreen'
 import { PlayScreen } from './play/PlayScreen'
 import { PredictScreen } from './predict/PredictScreen'
 
@@ -33,5 +34,27 @@ describe('About panel inside the games', () => {
     expect(
       screen.getByRole('list', { name: 'Step log' }),
     ).not.toHaveTextContent('so swap them')
+  })
+
+  it('Predict: a hint opens Watch with the panel open', async () => {
+    const user = userEvent.setup()
+    render(<PredictScreen title="T" input={input} />)
+    await user.click(screen.getByRole('button', { name: /hint/i }))
+    expect(
+      screen.getByRole('button', { name: 'Hide details' }),
+    ).toBeInTheDocument()
+  })
+
+  it('Beat: the replay opens Watch with the panel open', async () => {
+    const user = userEvent.setup()
+    render(<BeatScreen title="T" input={input} />)
+    await user.click(screen.getByLabelText('Box 1: 2, idle'))
+    await user.click(screen.getByLabelText('Box 2: 1, idle'))
+    await user.click(
+      screen.getByRole('button', { name: 'Watch the algorithm' }),
+    )
+    expect(
+      screen.getByRole('button', { name: 'Hide details' }),
+    ).toBeInTheDocument()
   })
 })

@@ -45,7 +45,7 @@ Version 0.10 · Draft · Updated December 2, 2026
    - **Code panel on small screens** starts collapsed, but a wrong answer opens it so the tutor line is never out of sight.
 4. **Beat:** click-to-swap `PickBoard`, swap counts versus the algorithm, "Start over", and a "Watch the algorithm" replay after the win.
 5. **Race:** two panels, guess, shared playback clock, Pause or Play, "Skip to result".
-6. **Watch:** playback controls, timeline, speed, step log, code, variables and call stack. The **About panel is shown only when the caller passes `algorithm`**. Today that is the Play screen (hint and "Watch replay"). Predict and Beat open Watch without it (see section 16). Opened by hints, "Watch replay" and "Watch the algorithm".
+6. **Watch:** playback controls, timeline, speed, step log, code, variables and call stack. The **About panel is shown when the caller passes `algorithm`**, which Play, Predict and Beat all do (see section 16). Opened by hints, "Watch replay" and "Watch the algorithm".
 7. **Arcade:** endless rounds drawn from all six sorts, lives and score carry over, best score saved. No hints, tutor or About panel. Shows a heap tree on heap sort rounds.
 8. **Practice:** a one-line summary of the setup with Edit setup and New puzzle. The setup sheet picks algorithm, order, starting shape, box count and mode (Be the algorithm, Predict, Beat). The mode is also the share-link mode. Beat is hidden for merge and heap sort. "Copy challenge link" builds the URL, tries the clipboard, and always shows the link in a read-only box. Escape closes the sheet.
 9. **Challenge:** opens a validated `#algo=...&order=...&mode=...&values=...` link. Unsupported algorithm and mode pairs show an alert. "Back to map" clears the hash.
@@ -322,5 +322,4 @@ To do: `eslint-plugin-security`, CSP on the host.
 
 ## 16. Known Gaps
 
-- **About panel in Watch is inconsistent.** Only `PlayScreen` passes `algorithm` to `WatchScreen`. Hints and replays from `PredictScreen` and `BeatScreen` show no About panel. The screen test covers Play only. Fix: pass `algorithm` in those two screens (and add a test), or keep it as intended and say so in the README.
-- **Hint and replay differences.** Predict opens Watch at the step before the question, Play after the current pair. This is intended, but the About panel gap above makes the two feel different.
+- **Hint and replay differences.** Predict opens Watch at the step before the question, Play after the current pair. This is intended. All three games now show the About panel in Watch (covered by `AboutPanel.screen.test.tsx`).

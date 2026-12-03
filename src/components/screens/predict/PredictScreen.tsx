@@ -97,6 +97,7 @@ export function PredictScreen({
         input={input}
         steps={game.steps}
         listing={listing}
+        algorithm={algorithm}
         startAt={watchFrom}
         onClose={() => setWatchFrom(null)}
         closeLabel="Back to game"

@@ -54,6 +54,7 @@ export function BeatScreen({
         input={input}
         steps={game.steps}
         listing={listing}
+        algorithm={algorithm}
         onClose={() => setWatching(false)}
         closeLabel="Back to game"
       />
