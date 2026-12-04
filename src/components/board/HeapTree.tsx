@@ -17,6 +17,8 @@ const FILL: Record<BoxState, string> = {
   sorted: '#1e293b',
   selected: '#334155',
   writing: '#34d399',
+  discarded: '#0f172a',
+  found: '#34d399',
 }
 
 const STROKE: Record<BoxState, string> = {
@@ -26,13 +28,20 @@ const STROKE: Record<BoxState, string> = {
   sorted: '#334155',
   selected: '#7dd3fc',
   writing: '#6ee7b7',
+  discarded: '#1e293b',
+  found: '#6ee7b7',
 }
 
 function textColor(state: BoxState): string {
-  if (state === 'comparing' || state === 'swapping' || state === 'writing') {
+  if (
+    state === 'comparing' ||
+    state === 'swapping' ||
+    state === 'writing' ||
+    state === 'found'
+  ) {
     return '#0f172a'
   }
-  return state === 'sorted' ? '#64748b' : '#f1f5f9'
+  return state === 'sorted' || state === 'discarded' ? '#64748b' : '#f1f5f9'
 }
 
 function place(i: number): { x: number; y: number } {

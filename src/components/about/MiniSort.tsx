@@ -14,6 +14,8 @@ const BAR_CLASSES: Record<BoxState, string> = {
   sorted: 'bg-slate-700',
   selected: 'bg-sky-400',
   writing: 'bg-emerald-400',
+  discarded: 'bg-slate-800',
+  found: 'bg-emerald-400',
 }
 
 function prefersReducedMotion(): boolean {

@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useReducer } from 'react'
 import type { SortingAlgorithm } from '../../algorithms/registry'
-import type { Order } from '../../algorithms/types'
+import type { SearchingAlgorithm } from '../../algorithms/searchRegistry'
+import type { SearchStep } from '../../algorithms/searching/types'
+import type { Order, SortStep } from '../../algorithms/types'
 import {
   countWork,
   createRaceState,
@@ -10,6 +12,7 @@ import {
   type RaceGuess,
   type RaceState,
 } from '../../game/modes/race'
+import { getSearchWatchView } from '../../game/views/searchView'
 import { getWatchView } from '../../game/views/watchView'
 import { usePlayback } from '../common/usePlayback'
 
@@ -26,18 +29,27 @@ function reducer(state: RaceState, action: Action): RaceState {
 }
 
 export function useRaceGame(
-  algorithm: SortingAlgorithm,
-  rival: SortingAlgorithm,
+  algorithm: SortingAlgorithm | SearchingAlgorithm,
+  rival: SortingAlgorithm | SearchingAlgorithm,
   input: readonly number[],
   order: Order = 'asc',
+  target: number = input[0] ?? 0,
 ) {
+  const isSearching = algorithm.category === 'searching'
+
   const stepsA = useMemo(
-    () => algorithm.run(input, { order }),
-    [algorithm, input, order],
+    () =>
+      algorithm.category === 'searching'
+        ? algorithm.run({ values: input, target })
+        : algorithm.run(input, { order }),
+    [algorithm, input, order, target],
   )
   const stepsB = useMemo(
-    () => rival.run(input, { order }),
-    [rival, input, order],
+    () =>
+      rival.category === 'searching'
+        ? rival.run({ values: input, target })
+        : rival.run(input, { order }),
+    [rival, input, order, target],
   )
   const workA = useMemo(() => countWork(stepsA), [stepsA])
   const workB = useMemo(() => countWork(stepsB), [stepsB])
@@ -50,12 +62,34 @@ export function useRaceGame(
   const { position: tick, play, reset } = playback
 
   const viewA = useMemo(
-    () => getWatchView(input, stepsA, positionForWork(stepsA, tick)),
-    [input, stepsA, tick],
+    () =>
+      isSearching
+        ? getSearchWatchView(
+            input,
+            stepsA as readonly SearchStep[],
+            positionForWork(stepsA, tick),
+          )
+        : getWatchView(
+            input,
+            stepsA as readonly SortStep[],
+            positionForWork(stepsA, tick),
+          ),
+    [isSearching, input, stepsA, tick],
   )
   const viewB = useMemo(
-    () => getWatchView(input, stepsB, positionForWork(stepsB, tick)),
-    [input, stepsB, tick],
+    () =>
+      isSearching
+        ? getSearchWatchView(
+            input,
+            stepsB as readonly SearchStep[],
+            positionForWork(stepsB, tick),
+          )
+        : getWatchView(
+            input,
+            stepsB as readonly SortStep[],
+            positionForWork(stepsB, tick),
+          ),
+    [isSearching, input, stepsB, tick],
   )
 
   const guessed = state.guess !== null

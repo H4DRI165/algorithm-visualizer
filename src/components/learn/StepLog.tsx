@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import type { SortStep } from '../../algorithms/types'
+import type { BaseStep } from '../../algorithms/types'
 
 interface StepLogProps {
-  steps: readonly SortStep[]
+  steps: readonly BaseStep[]
   position: number
   onSeek: (position: number) => void
 }

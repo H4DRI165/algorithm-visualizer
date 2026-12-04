@@ -1,8 +1,20 @@
-import type { SortStep } from '../../algorithms/types'
+import type { SearchStep } from '../../algorithms/searching/types'
+import type { BaseStep, SortStep } from '../../algorithms/types'
 import { getExpectedMove } from '../modes/beTheAlgorithm'
+import { getExpectedSearchMove } from '../modes/searchPlay'
 
 /** What the missed answer was, so the note can explain the right line. */
-export type TutorKind = 'swap' | 'keep' | 'select' | 'take' | 'move' | 'step'
+export type TutorKind =
+  | 'swap'
+  | 'keep'
+  | 'select'
+  | 'take'
+  | 'move'
+  | 'step'
+  | 'found'
+  | 'discard'
+  | 'discardLeft'
+  | 'discardRight'
 
 export interface Tutor {
   anchor: string
@@ -35,13 +47,33 @@ export function getTutor(
   return target ? { anchor: target.anchor, kind: expected.type } : undefined
 }
 
-/** A missed keep or take points at the check. */
+/** A missed Predict step points at that step's line. */
 export function getStepTutor(
-  steps: readonly SortStep[],
+  steps: readonly BaseStep[],
   cursor: number,
 ): Tutor | undefined {
   const step = steps[cursor]
   return step ? { anchor: step.anchor, kind: 'step' } : undefined
+}
+
+/** Searching Be the algorithm: the line that decides match vs discard. */
+export function getSearchTutor(
+  steps: readonly SearchStep[],
+  cursor: number,
+): Tutor | undefined {
+  const expected = getExpectedSearchMove(steps, cursor)
+  const outcome = steps[cursor + 1]
+  if (!expected || !outcome) return undefined
+  if (expected.type === 'found') {
+    return { anchor: outcome.anchor, kind: 'found' }
+  }
+  const kind: TutorKind =
+    outcome.anchor === 'discardLeft'
+      ? 'discardLeft'
+      : outcome.anchor === 'discardRight'
+        ? 'discardRight'
+        : 'discard'
+  return { anchor: outcome.anchor, kind }
 }
 
 export function tutorNote(kind: TutorKind, line: number): string {
@@ -58,5 +90,13 @@ export function tutorNote(kind: TutorKind, line: number): string {
       return `Line ${line} is the check. It decides which box is taken next.`
     case 'move':
       return `Line ${line} is the check. This box passes it, so it goes on the left of the pivot.`
+    case 'found':
+      return `Line ${line} returns the position because this box matches the target.`
+    case 'discard':
+      return `Line ${line} moves on because this box is not the target.`
+    case 'discardLeft':
+      return `Line ${line} drops the left half because the middle box is smaller than the target.`
+    case 'discardRight':
+      return `Line ${line} drops the right half because the middle box is larger than the target.`
   }
 }

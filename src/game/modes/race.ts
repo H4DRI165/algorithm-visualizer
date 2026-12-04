@@ -1,3 +1,4 @@
+import type { SearchStep } from '../../algorithms/searching/types'
 import type { SortStep } from '../../algorithms/types'
 import { pointsForCorrect, type StarRules } from '../core/scoring'
 
@@ -13,12 +14,14 @@ export interface RaceState {
   status: 'guessing' | 'guessed'
 }
 
-function isWork(type: SortStep['type'] | undefined): boolean {
+type RaceStep = SortStep | SearchStep
+
+function isWork(type: RaceStep['type'] | undefined): boolean {
   return type === 'compare' || type === 'swap' || type === 'write'
 }
 
 /** Operations = comparisons + swaps + writes. Display-only steps do not count. */
-export function countWork(steps: readonly SortStep[]): number {
+export function countWork(steps: readonly RaceStep[]): number {
   return steps.filter((s) => isWork(s.type)).length
 }
 
@@ -29,10 +32,10 @@ export function raceWinner(workA: number, workB: number): RaceGuess {
 
 /**
  * How many steps to show after `work` operations. Reaching the total shows
- * every step, so trailing `sorted` steps appear when the algorithm finishes.
+ * every step, so trailing `sorted` / `found` / `missing` steps appear when done.
  */
 export function positionForWork(
-  steps: readonly SortStep[],
+  steps: readonly RaceStep[],
   work: number,
 ): number {
   if (work <= 0) return 0

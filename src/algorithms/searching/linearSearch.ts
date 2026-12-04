@@ -33,6 +33,7 @@ export function linearSearch({ values, target }: SearchInput): SearchStep[] {
       from: i,
       to: i,
       msg: `${value} is not ${target}, so move on to the next box`,
+      ptr: { i },
       vars: { i, target },
     })
   }
