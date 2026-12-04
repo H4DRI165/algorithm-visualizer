@@ -1,3 +1,14 @@
+import {
+  staticListingByLang,
+  type CodeListing,
+  type Lang,
+} from '../code/listing'
+import { getBinarySearchListing } from '../code/binarySearch'
+import { getLinearSearchListing } from '../code/linearSearch'
+import { getBinarySearchJavaListing } from '../code/java/binarySearch'
+import { getLinearSearchJavaListing } from '../code/java/linearSearch'
+import { getBinarySearchPythonListing } from '../code/python/binarySearch'
+import { getLinearSearchPythonListing } from '../code/python/linearSearch'
 import { binarySearch } from './searching/binarySearch'
 import { linearSearch } from './searching/linearSearch'
 import type { SearchInput, SearchStep } from './searching/types'
@@ -10,6 +21,7 @@ export interface SearchingAlgorithm extends AlgorithmDef<
   category: 'searching'
   /** Binary search only works on a list that is already sorted. */
   requiresSorted: boolean
+  listing: (lang?: Lang) => CodeListing
 }
 
 export const linearSearchAlgorithm: SearchingAlgorithm = {
@@ -24,6 +36,11 @@ export const linearSearchAlgorithm: SearchingAlgorithm = {
   },
   requiresSorted: false,
   run: linearSearch,
+  listing: staticListingByLang({
+    ts: getLinearSearchListing,
+    python: getLinearSearchPythonListing,
+    java: getLinearSearchJavaListing,
+  }),
   explanation: {
     summary:
       'Linear search looks at the boxes one by one, from the left. If a box is the target, it stops. If it reaches the end without a match, the target is not in the row.',
@@ -46,6 +63,11 @@ export const binarySearchAlgorithm: SearchingAlgorithm = {
   },
   requiresSorted: true,
   run: binarySearch,
+  listing: staticListingByLang({
+    ts: getBinarySearchListing,
+    python: getBinarySearchPythonListing,
+    java: getBinarySearchJavaListing,
+  }),
   explanation: {
     summary:
       'Binary search needs a sorted row. It looks at the middle box. If that box is too small, everything to its left is too small as well, so that whole half is crossed out. If it is too big, the right half goes. It repeats on what is left until it finds the target or nothing is left.',

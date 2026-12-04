@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sortingAlgorithms } from '../algorithms/registry'
+import { searchingAlgorithms } from '../algorithms/searchRegistry'
+import { searchLists, targetsFor } from '../test/searchContract'
 import { sortCases } from '../test/sortContract'
 import type { Order } from '../algorithms/types'
 import { LANGS, lineForAnchor, type Lang } from './listing'
@@ -179,6 +181,106 @@ describe.each(sortingAlgorithms)('$name listing', (algorithm) => {
           expect(listing.lines[(n ?? 1) - 1]).toContain(text)
         }
       })
+    })
+  })
+})
+
+const searchExpectations: Record<
+  Lang,
+  Record<string, Record<string, string>>
+> = {
+  ts: {
+    'linear-search': {
+      compare: 'arr[i] === target',
+      found: 'return i;',
+      discard: 'move on',
+      missing: 'return -1;',
+    },
+    'binary-search': {
+      compare: 'arr[mid] === target',
+      found: 'return mid;',
+      discardLeft: 'lo = mid + 1;',
+      discardRight: 'hi = mid - 1;',
+      missing: 'return -1;',
+    },
+  },
+  python: {
+    'linear-search': {
+      compare: 'arr[i] == target:',
+      found: 'return i',
+      discard: 'move on',
+      missing: 'return -1',
+    },
+    'binary-search': {
+      compare: 'arr[mid] == target:',
+      found: 'return mid',
+      discardLeft: 'lo = mid + 1',
+      discardRight: 'hi = mid - 1',
+      missing: 'return -1',
+    },
+  },
+  java: {
+    'linear-search': {
+      compare: 'arr[i] == target',
+      found: 'return i;',
+      discard: 'move on',
+      missing: 'return -1;',
+    },
+    'binary-search': {
+      compare: 'arr[mid] == target',
+      found: 'return mid;',
+      discardLeft: 'lo = mid + 1;',
+      discardRight: 'hi = mid - 1;',
+      missing: 'return -1;',
+    },
+  },
+}
+
+const searchFirstLine: Record<Lang, string> = {
+  ts: 'function ',
+  python: 'def ',
+  java: 'static int ',
+}
+
+describe.each(searchingAlgorithms)('$name listing', (algorithm) => {
+  it('defaults to TypeScript', () => {
+    expect(algorithm.listing()).toEqual(algorithm.listing('ts'))
+  })
+
+  describe.each(LANGS.map((l) => l.id))('%s', (lang) => {
+    const listing = algorithm.listing(lang)
+
+    it('is written in the right language', () => {
+      expect(listing.lines[0]).toContain(searchFirstLine[lang])
+    })
+
+    it('maps every anchor to a line inside the listing', () => {
+      for (const line of Object.values(listing.anchors)) {
+        expect(Number.isInteger(line)).toBe(true)
+        expect(line).toBeGreaterThanOrEqual(1)
+        expect(line).toBeLessThanOrEqual(listing.lines.length)
+      }
+    })
+
+    it.each(Object.entries(searchLists))(
+      'has an anchor for every step (%s)',
+      (_name, values) => {
+        for (const target of targetsFor(values)) {
+          for (const step of algorithm.run({ values, target })) {
+            expect(lineForAnchor(listing, step.anchor)).toBeDefined()
+          }
+        }
+      },
+    )
+
+    it('points each anchor at the right code', () => {
+      const expected = searchExpectations[lang][algorithm.id]
+      expect(expected).toBeDefined()
+      for (const [anchor, text] of Object.entries(expected ?? {})) {
+        const n = lineForAnchor(listing, anchor)
+        expect(n).toBeDefined()
+        expect(listing.lines[(n ?? 1) - 1]).toContain(text)
+      }
     })
   })
 })

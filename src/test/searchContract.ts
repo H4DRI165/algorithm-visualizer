@@ -74,7 +74,7 @@ export function describeSearchContract(name: string, search: SearchFn) {
 
       it('does not mutate the input array', () => {
         const copy = [...values]
-        search({ values, target: values[0] ?? 0 })
+        search({ values, target: 0 })
         expect(values).toEqual(copy)
       })
     },

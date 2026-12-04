@@ -20,11 +20,19 @@ export interface CodeListing {
 }
 
 export type ListingBuilder = (order: Order) => CodeListing
+export type StaticListingBuilder = () => CodeListing
 
 /** Builds `listing(order, lang)` from one builder per language. */
 export function listingByLang(builders: Record<Lang, ListingBuilder>) {
   return (order: Order, lang: Lang = DEFAULT_LANG): CodeListing =>
     builders[lang](order)
+}
+
+/** Builds `listing(lang)` for algorithms that do not depend on `order`. */
+export function staticListingByLang(
+  builders: Record<Lang, StaticListingBuilder>,
+) {
+  return (lang: Lang = DEFAULT_LANG): CodeListing => builders[lang]()
 }
 
 export function lineForAnchor(
