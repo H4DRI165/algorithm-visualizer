@@ -35,6 +35,7 @@ const listeners = new Set<() => void>()
 let context: AudioContext | null = null
 let master: GainNode | null = null
 let timer: ReturnType<typeof setInterval> | null = null
+let resumeListenersAttached = false
 let nextTime = 0
 let step = 0
 
@@ -102,9 +103,15 @@ function start(): void {
     const ctx = context
     if (ctx.state === 'suspended') {
       // Browsers wait for a tap or key press before they allow sound.
-      const resume = () => void ctx.resume().catch(() => {})
-      window.addEventListener('pointerdown', resume, { once: true })
-      window.addEventListener('keydown', resume, { once: true })
+      if (!resumeListenersAttached) {
+        resumeListenersAttached = true
+        const resume = () => {
+          resumeListenersAttached = false
+          void ctx.resume().catch(() => {})
+        }
+        window.addEventListener('pointerdown', resume, { once: true })
+        window.addEventListener('keydown', resume, { once: true })
+      }
       void ctx.resume().catch(() => {})
     }
     nextTime = ctx.currentTime + 0.1
