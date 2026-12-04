@@ -1,28 +1,38 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   bubbleSortAlgorithm,
-  getSortingAlgorithm,
+  getAlgorithm,
   playAlgorithms,
   swapAlgorithms,
 } from '../../../algorithms/registry'
+import { searchingAlgorithms } from '../../../algorithms/searchRegistry'
 import type { Order } from '../../../algorithms/types'
 import { PRESETS, makePreset, type PresetId } from '../../../game/core/presets'
-import { MAX_BOXES, MIN_BOXES } from '../../../schemas/boxes'
+import {
+  MAX_BOXES,
+  MAX_VALUE,
+  MIN_BOXES,
+  MIN_VALUE,
+} from '../../../schemas/boxes'
 import { encodeShare, type ShareMode } from '../../../schemas/share'
-import { PlayScreen } from '../play/PlayScreen'
 import { BeatScreen } from '../beat/BeatScreen'
+import { PlayScreen } from '../play/PlayScreen'
 import { PredictScreen } from '../predict/PredictScreen'
+
+type TargetChoice = 'first' | 'middle' | 'last' | 'missing'
 
 interface Setup {
   algorithmId: string
   order: Order
   preset: PresetId
   size: number
+  targetChoice: TargetChoice
 }
 
 interface Puzzle {
   setup: Setup
   input: number[]
+  target: number
   round: number
 }
 
@@ -37,17 +47,67 @@ const SHARE_MODES: { id: ShareMode; label: string }[] = [
   { id: 'beat-the-algorithm', label: 'Beat the algorithm' },
 ]
 
+const TARGET_CHOICES: { id: TargetChoice; label: string }[] = [
+  { id: 'first', label: 'First box' },
+  { id: 'middle', label: 'Middle box' },
+  { id: 'last', label: 'Last box' },
+  { id: 'missing', label: 'Missing' },
+]
+
 const INITIAL_SETUP: Setup = {
   algorithmId: bubbleSortAlgorithm.id,
   order: 'asc',
   preset: 'random',
   size: 5,
+  targetChoice: 'middle',
+}
+
+function pickMissing(values: readonly number[]): number {
+  const present = new Set(values)
+  const low = Math.min(...values)
+  const high = Math.max(...values)
+  for (let v = low + 1; v < high; v++) {
+    if (!present.has(v)) return v
+  }
+  for (let v = MIN_VALUE; v <= MAX_VALUE; v++) {
+    if (!present.has(v)) return v
+  }
+  return MIN_VALUE
+}
+
+function pickTarget(values: readonly number[], choice: TargetChoice): number {
+  switch (choice) {
+    case 'first':
+      return values[0] ?? MIN_VALUE
+    case 'middle':
+      return values[Math.floor(values.length / 2)] ?? MIN_VALUE
+    case 'last':
+      return values[values.length - 1] ?? MIN_VALUE
+    case 'missing':
+      return pickMissing(values)
+  }
 }
 
 function createPuzzle(setup: Setup, round: number): Puzzle {
+  const algorithm = getAlgorithm(setup.algorithmId) ?? bubbleSortAlgorithm
+  const isSearching = algorithm.category === 'searching'
+  let input: number[]
+  if (isSearching && algorithm.requiresSorted) {
+    input =
+      setup.preset === 'duplicates'
+        ? makePreset('duplicates', setup.size, 'asc').sort((a, b) => a - b)
+        : makePreset('sorted', setup.size, 'asc')
+  } else {
+    input = makePreset(
+      setup.preset,
+      setup.size,
+      isSearching ? 'asc' : setup.order,
+    )
+  }
   return {
     setup,
-    input: makePreset(setup.preset, setup.size, setup.order),
+    input,
+    target: pickTarget(input, setup.targetChoice),
     round,
   }
 }
@@ -102,17 +162,25 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
   const [copied, setCopied] = useState<boolean | null>(null)
 
   const { setup } = puzzle
-  const algorithm =
-    getSortingAlgorithm(setup.algorithmId) ?? bubbleSortAlgorithm
+  const algorithm = getAlgorithm(setup.algorithmId) ?? bubbleSortAlgorithm
+  const isSearching = algorithm.category === 'searching'
   const presetLabel =
     PRESETS.find((p) => p.id === setup.preset)?.label ?? setup.preset
-  const summary = [
-    algorithm.name,
-    setup.order === 'asc' ? 'Ascending' : 'Descending',
-    presetLabel,
-    `${setup.size} boxes`,
-  ].join(', ')
-  const shareModes = swapAlgorithms.includes(algorithm)
+  const summary = isSearching
+    ? [
+        algorithm.name,
+        `Target ${puzzle.target}${!puzzle.input.includes(puzzle.target) ? ' (missing)' : ''}`,
+        `${setup.size} boxes`,
+      ].join(', ')
+    : [
+        algorithm.name,
+        setup.order === 'asc' ? 'Ascending' : 'Descending',
+        presetLabel,
+        `${setup.size} boxes`,
+      ].join(', ')
+  const supportsBeat =
+    algorithm.category === 'sorting' && swapAlgorithms.includes(algorithm)
+  const shareModes = supportsBeat
     ? SHARE_MODES
     : SHARE_MODES.filter((m) => m.id !== 'beat-the-algorithm')
 
@@ -126,16 +194,25 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
   }, [sheetOpen])
 
   function update(patch: Partial<Setup>) {
-    const next = getSortingAlgorithm(patch.algorithmId ?? setup.algorithmId)
+    const merged = { ...setup, ...patch }
+    const next = getAlgorithm(merged.algorithmId)
     // Beat counts swaps, so it is not offered for every algorithm.
     if (
       next &&
-      !swapAlgorithms.includes(next) &&
+      (next.category !== 'sorting' || !swapAlgorithms.includes(next)) &&
       shareMode === 'beat-the-algorithm'
     ) {
       setShareMode('be-the-algorithm')
     }
-    setPuzzle(createPuzzle({ ...setup, ...patch }, puzzle.round + 1))
+    if (
+      next?.category === 'searching' &&
+      next.requiresSorted &&
+      merged.preset !== 'sorted' &&
+      merged.preset !== 'duplicates'
+    ) {
+      merged.preset = 'sorted'
+    }
+    setPuzzle(createPuzzle(merged, puzzle.round + 1))
     setLink(null)
     setCopied(null)
   }
@@ -147,6 +224,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
         values: puzzle.input,
         order: setup.order,
         mode: shareMode,
+        ...(isSearching ? { target: puzzle.target } : {}),
       },
     )}`
     setLink(url)
@@ -163,6 +241,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
     algorithm,
     input: puzzle.input,
     order: setup.order,
+    target: isSearching ? puzzle.target : undefined,
     endActions: (
       <button
         type="button"
@@ -173,6 +252,11 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
       </button>
     ),
   }
+
+  const visiblePresets =
+    isSearching && algorithm.requiresSorted
+      ? PRESETS.filter((p) => p.id === 'sorted' || p.id === 'duplicates')
+      : PRESETS
 
   return (
     <div className="flex w-full flex-col items-center gap-6">
@@ -207,8 +291,13 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
 
       {shareMode === 'predict' ? (
         <PredictScreen key={`${puzzle.round}-predict`} {...gameProps} />
-      ) : shareMode === 'beat-the-algorithm' ? (
-        <BeatScreen key={`${puzzle.round}-beat`} {...gameProps} />
+      ) : shareMode === 'beat-the-algorithm' &&
+        algorithm.category === 'sorting' ? (
+        <BeatScreen
+          key={`${puzzle.round}-beat`}
+          {...gameProps}
+          algorithm={algorithm}
+        />
       ) : (
         <PlayScreen key={`${puzzle.round}-play`} {...gameProps} />
       )}
@@ -237,7 +326,7 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
             </div>
 
             <Group label="Algorithm">
-              {playAlgorithms.map((a) => (
+              {[...playAlgorithms, ...searchingAlgorithms].map((a) => (
                 <Chip
                   key={a.id}
                   active={a.id === setup.algorithmId}
@@ -248,23 +337,37 @@ export function PracticeScreen({ onBack }: PracticeScreenProps) {
               ))}
             </Group>
 
-            <Group label="Order">
-              <Chip
-                active={setup.order === 'asc'}
-                onClick={() => update({ order: 'asc' })}
-              >
-                Ascending
-              </Chip>
-              <Chip
-                active={setup.order === 'desc'}
-                onClick={() => update({ order: 'desc' })}
-              >
-                Descending
-              </Chip>
-            </Group>
+            {isSearching ? (
+              <Group label="Target">
+                {TARGET_CHOICES.map((choice) => (
+                  <Chip
+                    key={choice.id}
+                    active={choice.id === setup.targetChoice}
+                    onClick={() => update({ targetChoice: choice.id })}
+                  >
+                    {choice.label}
+                  </Chip>
+                ))}
+              </Group>
+            ) : (
+              <Group label="Order">
+                <Chip
+                  active={setup.order === 'asc'}
+                  onClick={() => update({ order: 'asc' })}
+                >
+                  Ascending
+                </Chip>
+                <Chip
+                  active={setup.order === 'desc'}
+                  onClick={() => update({ order: 'desc' })}
+                >
+                  Descending
+                </Chip>
+              </Group>
+            )}
 
             <Group label="Starting shape">
-              {PRESETS.map((p) => (
+              {visiblePresets.map((p) => (
                 <Chip
                   key={p.id}
                   active={p.id === setup.preset}

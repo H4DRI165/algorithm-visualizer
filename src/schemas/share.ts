@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BoxValuesSchema } from './boxes'
+import { BoxValueSchema, BoxValuesSchema } from './boxes'
 
 /** Race is not shareable: it needs two algorithms. */
 export const ShareStateSchema = z.object({
@@ -7,6 +7,7 @@ export const ShareStateSchema = z.object({
   values: BoxValuesSchema,
   order: z.enum(['asc', 'desc']),
   mode: z.enum(['be-the-algorithm', 'predict', 'beat-the-algorithm']),
+  target: BoxValueSchema.optional(),
 })
 
 export type ShareState = z.infer<typeof ShareStateSchema>
@@ -21,6 +22,7 @@ export function encodeShare(state: ShareState): string {
     mode: state.mode,
     values: state.values.join(','),
   })
+  if (state.target !== undefined) params.set('target', String(state.target))
   return `#${params.toString().replace(/%2C/g, ',')}`
 }
 
@@ -33,12 +35,20 @@ export function parseShareHash(hash: string): ShareState | null {
   const values = (params.get('values') ?? '')
     .split(',')
     .map((v) => (v.trim() === '' ? Number.NaN : Number(v)))
+  const rawTarget = params.get('target')
+  const target =
+    rawTarget === null
+      ? undefined
+      : rawTarget.trim() === ''
+        ? Number.NaN
+        : Number(rawTarget)
 
   const result = ShareStateSchema.safeParse({
     algo: params.get('algo'),
     order: params.get('order'),
     mode: params.get('mode'),
     values,
+    target,
   })
   return result.success ? result.data : null
 }

@@ -10,6 +10,8 @@ export interface LevelDef {
   /** Race only: the second algorithm. `algorithmId` is side A, this is side B. */
   rivalId?: string
   input: readonly number[]
+  /** Searching only: the number to look for. */
+  target?: number
   order: Order
   lives: number
   /** Max mistakes allowed for 2 and 3 stars. */

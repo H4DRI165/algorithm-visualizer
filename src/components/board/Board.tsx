@@ -8,6 +8,7 @@ interface BoardProps {
   states?: readonly BoxState[]
   pointers?: Readonly<Record<string, number>>
   zones?: readonly (Zone | undefined)[]
+  target?: number
 }
 
 function pointerLabels(
@@ -20,12 +21,26 @@ function pointerLabels(
   return map
 }
 
-export function Board({ values, states = [], pointers, zones }: BoardProps) {
+export function Board({
+  values,
+  states = [],
+  pointers,
+  zones,
+  target,
+}: BoardProps) {
   const labels = pointerLabels(pointers)
   const maxValue = Math.max(1, ...values)
   const hasZones = zones?.some((z) => z !== undefined) ?? false
   return (
     <div className="flex flex-col gap-2">
+      {target !== undefined && (
+        <p className="text-center text-sm text-slate-300">
+          Target:{' '}
+          <strong className="rounded-md border border-sky-400 bg-sky-500/20 px-2.5 py-0.5 text-sky-100">
+            {target}
+          </strong>
+        </p>
+      )}
       <div
         role="list"
         aria-label="Boxes"

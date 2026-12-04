@@ -7,6 +7,10 @@ import {
   selectionSortAlgorithm,
   type SortingAlgorithm,
 } from '../../../algorithms/registry'
+import {
+  binarySearchAlgorithm,
+  linearSearchAlgorithm,
+} from '../../../algorithms/searchRegistry'
 import { RaceScreen } from './RaceScreen'
 
 function setup(
@@ -165,6 +169,26 @@ describe('RaceScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Skip to result' }))
     expect(
       screen.getByRole('button', { name: 'Next level' }),
+    ).toBeInTheDocument()
+  })
+
+  it('races linear search against binary search', async () => {
+    const user = userEvent.setup()
+    render(
+      <RaceScreen
+        title="Search Race"
+        input={[5, 11, 17, 24, 32, 41, 53, 68]}
+        target={53}
+        algorithm={linearSearchAlgorithm}
+        rival={binarySearchAlgorithm}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: /Binary Search wins/ }))
+    await user.click(screen.getByRole('button', { name: 'Skip to result' }))
+    expect(
+      screen.getByText(
+        'Correct! Binary Search wins with 3 operations against 7.',
+      ),
     ).toBeInTheDocument()
   })
 })

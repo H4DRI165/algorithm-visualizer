@@ -4,6 +4,7 @@ import {
   selectionSortAlgorithm,
   type SortingAlgorithm,
 } from '../../../algorithms/registry'
+import type { SearchingAlgorithm } from '../../../algorithms/searchRegistry'
 import type { Order } from '../../../algorithms/types'
 import {
   RACE_STAR_RULES,
@@ -24,8 +25,9 @@ interface RaceScreenProps {
   title: string
   input: readonly number[]
   order?: Order
-  algorithm?: SortingAlgorithm
-  rival?: SortingAlgorithm
+  target?: number
+  algorithm?: SortingAlgorithm | SearchingAlgorithm
+  rival?: SortingAlgorithm | SearchingAlgorithm
   starRules?: StarRules
   onComplete?: (result: { stars: Stars }) => void
   endActions?: ReactNode
@@ -41,14 +43,16 @@ export function RaceScreen({
   title,
   input,
   order = 'asc',
+  target,
   algorithm = bubbleSortAlgorithm,
   rival = selectionSortAlgorithm,
   starRules = RACE_STAR_RULES,
   onComplete,
   endActions,
 }: RaceScreenProps) {
-  const game = useRaceGame(algorithm, rival, input, order)
+  const game = useRaceGame(algorithm, rival, input, order, target)
   const { state, playback, guessed, finished, guess } = game
+  const isSearching = algorithm.category === 'searching'
 
   const stars = calculateStars(
     finished ? 'won' : 'playing',
@@ -106,8 +110,9 @@ export function RaceScreen({
       </section>
 
       <p className="text-center text-slate-300">
-        Both algorithms sort the same boxes at the same speed. Which one needs
-        fewer operations (comparisons, swaps and writes)?
+        {isSearching
+          ? `Both algorithms search the same boxes for ${target ?? input[0] ?? 0} at the same speed. Which one needs fewer comparisons?`
+          : 'Both algorithms sort the same boxes at the same speed. Which one needs fewer operations (comparisons, swaps and writes)?'}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -115,8 +120,14 @@ export function RaceScreen({
           name={algorithm.name}
           view={game.viewA}
           finished={game.doneA}
+          target={isSearching ? (target ?? input[0] ?? 0) : undefined}
         />
-        <RacePanel name={rival.name} view={game.viewB} finished={game.doneB} />
+        <RacePanel
+          name={rival.name}
+          view={game.viewB}
+          finished={game.doneB}
+          target={isSearching ? (target ?? input[0] ?? 0) : undefined}
+        />
       </div>
 
       {!guessed && (

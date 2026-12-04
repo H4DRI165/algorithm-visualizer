@@ -1,7 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import type { SortingAlgorithm } from '../../../algorithms/registry'
+import type { SearchingAlgorithm } from '../../../algorithms/searchRegistry'
+import type { SearchStep } from '../../../algorithms/searching/types'
 import type { SortStep } from '../../../algorithms/types'
 import type { CodeListing } from '../../../code/listing'
+import { getSearchWatchView } from '../../../game/views/searchView'
 import { getWatchView } from '../../../game/views/watchView'
 import { isTypingTarget } from '../../../hooks/common/keyboard'
 import { SPEEDS, usePlayback } from '../../../hooks/common/usePlayback'
@@ -15,9 +18,10 @@ import { stackFor } from '../../../game/views/stackView'
 interface WatchScreenProps {
   title: string
   input: readonly number[]
-  steps: readonly SortStep[]
+  steps: readonly SortStep[] | readonly SearchStep[]
   listing: CodeListing
-  algorithm?: SortingAlgorithm
+  algorithm?: SortingAlgorithm | SearchingAlgorithm
+  target?: number
   startAt?: number
   onClose?: () => void
   closeLabel?: string
@@ -32,6 +36,7 @@ export function WatchScreen({
   steps,
   listing,
   algorithm,
+  target,
   startAt = 0,
   onClose,
   closeLabel = 'Close',
@@ -39,10 +44,24 @@ export function WatchScreen({
   const playback = usePlayback(steps.length, startAt)
   const { position, total, isPlaying, toggle, next, prev } = playback
 
-  const view = useMemo(
-    () => getWatchView(input, steps, position),
-    [input, steps, position],
+  const isSearching =
+    algorithm?.category === 'searching' || target !== undefined
+
+  const sortView = useMemo(
+    () =>
+      isSearching
+        ? null
+        : getWatchView(input, steps as readonly SortStep[], position),
+    [isSearching, input, steps, position],
   )
+  const searchView = useMemo(
+    () =>
+      isSearching
+        ? getSearchWatchView(input, steps as readonly SearchStep[], position)
+        : null,
+    [isSearching, input, steps, position],
+  )
+  const view = searchView ?? sortView!
 
   // The step that was just shown drives the highlighted line.
   const shown = position > 0 ? steps[position - 1] : undefined
@@ -84,7 +103,12 @@ export function WatchScreen({
       <SplitLayout
         board={
           <>
-            <Board values={view.values} states={view.states} />
+            <Board
+              values={view.values}
+              states={view.states}
+              pointers={shown?.ptr}
+              target={target}
+            />
 
             {/* Stay quiet for screen readers while auto-playing. */}
             <p
@@ -99,13 +123,21 @@ export function WatchScreen({
               <span>
                 Comparisons <strong>{view.comparisons}</strong>
               </span>
-              <span>
-                Swaps <strong>{view.swaps}</strong>
-              </span>
-              {view.writes > 0 && (
+              {searchView ? (
                 <span>
-                  Writes <strong>{view.writes}</strong>
+                  Crossed out <strong>{searchView.discarded}</strong>
                 </span>
+              ) : (
+                <>
+                  <span>
+                    Swaps <strong>{sortView?.swaps ?? 0}</strong>
+                  </span>
+                  {(sortView?.writes ?? 0) > 0 && (
+                    <span>
+                      Writes <strong>{sortView?.writes ?? 0}</strong>
+                    </span>
+                  )}
+                </>
               )}
             </div>
 

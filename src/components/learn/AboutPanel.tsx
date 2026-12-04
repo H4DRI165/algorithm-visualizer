@@ -1,12 +1,17 @@
 import { useId, useState } from 'react'
-import type { SortingAlgorithm } from '../../algorithms/registry'
+import type { AlgorithmDef } from '../../algorithms/types'
+
+type AboutAlgorithm = Pick<
+  AlgorithmDef<never, never>,
+  'name' | 'complexity' | 'explanation'
+>
 
 interface AboutPanelProps {
-  algorithm: Pick<SortingAlgorithm, 'name' | 'complexity' | 'explanation'>
+  algorithm: AboutAlgorithm
   defaultOpen?: boolean
 }
 
-const ROWS: { label: string; key: keyof SortingAlgorithm['complexity'] }[] = [
+const ROWS: { label: string; key: keyof AboutAlgorithm['complexity'] }[] = [
   { label: 'Best case', key: 'best' },
   { label: 'Average case', key: 'average' },
   { label: 'Worst case', key: 'worst' },

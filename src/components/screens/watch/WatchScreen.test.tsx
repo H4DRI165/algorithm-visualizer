@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { bubbleSort } from '../../../algorithms/sorting/bubbleSort'
+import { binarySearchAlgorithm } from '../../../algorithms/searchRegistry'
 import { WatchScreen } from './WatchScreen'
 import { getBubbleSortListing } from '../../../code/bubbleSort'
 
@@ -124,5 +125,31 @@ describe('WatchScreen', () => {
     const user = setup(0, onClose)
     await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('watches binary search with crossed-out boxes and found state', async () => {
+    const user = userEvent.setup()
+    const values = [1, 3, 5, 7, 9]
+    const steps = binarySearchAlgorithm.run({ values, target: 7 })
+    render(
+      <WatchScreen
+        title="Watch binary search"
+        input={values}
+        steps={steps}
+        listing={binarySearchAlgorithm.listing()}
+        algorithm={binarySearchAlgorithm}
+        target={7}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByLabelText('Box 3: 5, comparing')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByLabelText('Box 1: 1, discarded')).toBeInTheDocument()
+    expect(
+      screen.getByText((_c, el) => el?.textContent === 'Crossed out 3'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByLabelText('Box 4: 7, found')).toBeInTheDocument()
   })
 })

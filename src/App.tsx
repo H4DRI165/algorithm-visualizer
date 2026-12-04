@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getSortingAlgorithm } from './algorithms/registry'
+import { getAlgorithm } from './algorithms/registry'
 import { SoundToggle } from './components/game/SoundToggle'
 import { ArcadeScreen } from './components/screens/arcade/ArcadeScreen'
 import { ChallengeScreen } from './components/screens/challenge/ChallengeScreen'
@@ -25,7 +25,7 @@ type Screen =
 /** A valid shared link opens its challenge. Anything else opens the map. */
 function initialScreen(): Screen {
   const share = parseShareHash(window.location.hash)
-  return share && getSortingAlgorithm(share.algo)
+  return share && getAlgorithm(share.algo)
     ? { name: 'challenge', share }
     : { name: 'map' }
 }

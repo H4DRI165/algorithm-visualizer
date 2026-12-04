@@ -23,6 +23,10 @@ import { selectionSort } from './sorting/selectionSort'
 import { mergeSort } from './sorting/mergeSort'
 import { quickSort } from './sorting/quickSort'
 import { heapSort } from './sorting/heapSort'
+import {
+  getSearchingAlgorithm,
+  type SearchingAlgorithm,
+} from './searchRegistry'
 import type { AlgorithmDef, CompareStyle, Order, SortStep } from './types'
 
 export interface SortingAlgorithm extends AlgorithmDef<
@@ -222,4 +226,10 @@ export const swapAlgorithms: readonly SortingAlgorithm[] =
 
 export function getSortingAlgorithm(id: string): SortingAlgorithm | undefined {
   return sortingAlgorithms.find((a) => a.id === id)
+}
+
+export type AnyAlgorithm = SortingAlgorithm | SearchingAlgorithm
+
+export function getAlgorithm(id: string): AnyAlgorithm | undefined {
+  return getSortingAlgorithm(id) ?? getSearchingAlgorithm(id)
 }

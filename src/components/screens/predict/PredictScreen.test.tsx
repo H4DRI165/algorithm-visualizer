@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { binarySearchAlgorithm } from '../../../algorithms/searchRegistry'
 import { PredictScreen } from './PredictScreen'
 
 // For [2, 1, 3] with bubble sort the perfect run is:
@@ -108,5 +109,30 @@ describe('PredictScreen', () => {
     await pick('Swap positions 1 and 2')
     await user.click(screen.getByRole('button', { name: /play again/i }))
     expect(screen.getByLabelText('Lives: 1 of 1')).toBeInTheDocument()
+  })
+
+  it('plays binary search in Predict mode', async () => {
+    const user = userEvent.setup()
+    render(
+      <PredictScreen
+        title="Binary Predict"
+        algorithm={binarySearchAlgorithm}
+        input={[1, 3, 5, 7, 9]}
+        target={7}
+      />,
+    )
+    await user.click(
+      screen.getByRole('button', { name: /compare position 3/i }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: /cross out positions 1 to 3/i }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: /compare position 4/i }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: /found at position 4/i }),
+    )
+    expect(screen.getByText('Level complete!')).toBeInTheDocument()
   })
 })

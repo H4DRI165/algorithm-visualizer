@@ -128,4 +128,30 @@ describe('PracticeScreen', () => {
       ),
     ).toBeNull()
   })
+
+  it('binary search switches to Target controls, hides Order and Beat, and includes target in share link', async () => {
+    const { user, openSheet, chip } = setup()
+    await openSheet()
+    await user.click(chip('Algorithm', 'Binary Search'))
+    expect(screen.queryByRole('group', { name: 'Order' })).toBeNull()
+    expect(screen.getByRole('group', { name: 'Target' })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('group', { name: 'Mode' })).queryByRole(
+        'button',
+        { name: 'Beat the algorithm' },
+      ),
+    ).toBeNull()
+
+    await user.click(chip('Target', 'Missing'))
+    expect(screen.getByLabelText('Practice setup')).toHaveTextContent(
+      '(missing)',
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Copy challenge link' }),
+    )
+    await screen.findByRole('status')
+    const input = screen.getByLabelText('Challenge link') as HTMLInputElement
+    expect(input.value).toContain('#algo=binary-search')
+    expect(input.value).toContain('&target=')
+  })
 })

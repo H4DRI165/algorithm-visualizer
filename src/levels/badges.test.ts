@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest'
+import { getSearchingAlgorithm } from '../algorithms/searchRegistry'
 import type { Progress } from '../schemas/progress'
 import { BADGES, earnedBadgeIds } from './badges'
 import { LEVELS } from './levels'
+import type { LevelDef } from './types'
 import { emptyProgress, recordArcadeScore, recordStars } from './progress'
 
 function withStars(
-  predicate: (id: string, mode: string) => boolean,
+  predicate: (level: LevelDef) => boolean,
   stars: number,
 ): Progress {
   return LEVELS.reduce(
-    (p, l) => (predicate(l.id, l.mode) ? recordStars(p, l.id, stars) : p),
+    (p, l) => (predicate(l) ? recordStars(p, l.id, stars) : p),
     emptyProgress(),
   )
 }
@@ -34,19 +36,39 @@ describe('badges', () => {
     expect(earnedBadgeIds(p, LEVELS)).toEqual(['first-win', 'perfect-run'])
   })
 
-  it('finishing every Be the algorithm level earns All Sorts Complete', () => {
+  it('finishing every Be the algorithm sort level earns All Sorts Complete', () => {
     const almost = withStars(
-      (id, mode) => mode === 'be-the-algorithm' && id !== 'bubble-1',
+      (l) => l.mode === 'be-the-algorithm' && l.id !== 'bubble-1',
       1,
     )
     expect(earnedBadgeIds(almost, LEVELS)).not.toContain('all-sorts')
-    const all = withStars((_id, mode) => mode === 'be-the-algorithm', 1)
+    const all = withStars(
+      (l) =>
+        l.mode === 'be-the-algorithm' &&
+        getSearchingAlgorithm(l.algorithmId) === undefined,
+      1,
+    )
     expect(earnedBadgeIds(all, LEVELS)).toContain('all-sorts')
   })
 
   it('finishing every Predict level earns Mind Reader', () => {
-    const all = withStars((_id, mode) => mode === 'predict', 1)
+    const all = withStars((l) => l.mode === 'predict', 1)
     expect(earnedBadgeIds(all, LEVELS)).toContain('mind-reader')
+  })
+
+  it('finishing every searching level earns Search Explorer', () => {
+    const almost = withStars(
+      (l) =>
+        getSearchingAlgorithm(l.algorithmId) !== undefined &&
+        l.id !== 'linear-1',
+      1,
+    )
+    expect(earnedBadgeIds(almost, LEVELS)).not.toContain('search-explorer')
+    const all = withStars(
+      (l) => getSearchingAlgorithm(l.algorithmId) !== undefined,
+      1,
+    )
+    expect(earnedBadgeIds(all, LEVELS)).toContain('search-explorer')
   })
 
   it('a correct race earns Race Winner, a wrong one does not', () => {

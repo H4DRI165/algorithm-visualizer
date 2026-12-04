@@ -5,6 +5,10 @@ import {
   mergeSortAlgorithm,
   selectionSortAlgorithm,
 } from '../../../algorithms/registry'
+import {
+  binarySearchAlgorithm,
+  linearSearchAlgorithm,
+} from '../../../algorithms/searchRegistry'
 import { PlayScreen } from './PlayScreen'
 
 // Perfect run for [3, 1, 2]: new smallest, keep, swap, new smallest, swap.
@@ -128,5 +132,51 @@ describe('PlayScreen with merge sort', () => {
     expect(screen.getByLabelText('Game stats')).toHaveTextContent('Score 10')
     await user.keyboard('l')
     expect(screen.getByLabelText('Game stats')).toHaveTextContent('Streak 2')
+  })
+})
+
+describe('PlayScreen with searching', () => {
+  it('plays linear search to completion with Found and Move on', async () => {
+    const user = userEvent.setup()
+    render(
+      <PlayScreen
+        title="Linear search test"
+        algorithm={linearSearchAlgorithm}
+        input={[4, 2, 7]}
+        target={7}
+      />,
+    )
+    expect(screen.getByText('7', { selector: 'strong' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^move on/i }))
+    expect(screen.getByLabelText('Box 1: 4, discarded')).toBeInTheDocument()
+    await user.keyboard('n')
+    await user.keyboard('f')
+    expect(screen.getByText('Level complete!')).toBeInTheDocument()
+    expect(screen.getByLabelText('3 of 3 stars')).toBeInTheDocument()
+  })
+
+  it('plays binary search and explains mistakes with the tutor line', async () => {
+    const user = userEvent.setup()
+    render(
+      <PlayScreen
+        title="Binary search test"
+        algorithm={binarySearchAlgorithm}
+        input={[1, 3, 5, 7, 9]}
+        target={7}
+      />,
+    )
+    // Wrong choice: Go left when 5 < 7
+    await user.click(screen.getByRole('button', { name: /^go left/i }))
+    expect(screen.getByLabelText('Lives: 2 of 3')).toBeInTheDocument()
+    expect(document.querySelector('[data-tutor="true"]')).toHaveTextContent(
+      'lo = mid + 1;',
+    )
+
+    // Right choices: Go right, then Found
+    await user.keyboard('r')
+    expect(screen.getByLabelText('Box 1: 1, discarded')).toBeInTheDocument()
+    expect(screen.getByLabelText('Box 4: 7, comparing')).toBeInTheDocument()
+    await user.keyboard('f')
+    expect(screen.getByText('Level complete!')).toBeInTheDocument()
   })
 })

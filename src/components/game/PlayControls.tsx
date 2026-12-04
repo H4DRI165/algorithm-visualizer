@@ -1,24 +1,31 @@
 import type { PromptOption } from '../../game/views/prompt'
-import type { Move } from '../../game/core/types'
+import type { SearchPromptOption } from '../../game/views/searchPrompt'
 
-interface PlayControlsProps {
-  options: readonly PromptOption[]
-  onChoose: (move: Move) => void
+type AnyPromptOption = PromptOption | SearchPromptOption
+
+interface PlayControlsProps<TOption extends AnyPromptOption = AnyPromptOption> {
+  options: readonly TOption[]
+  onChoose: (move: TOption['move']) => void
 }
 
 const buttonClass =
   'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl border-2 px-4 py-2 font-bold text-white focus:outline-2 focus:outline-offset-2 focus:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40'
 
-const TONES: Record<PromptOption['id'], string> = {
+const TONES: Record<AnyPromptOption['id'], string> = {
   swap: 'border-violet-400 bg-violet-600 hover:bg-violet-500',
   select: 'border-violet-400 bg-violet-600 hover:bg-violet-500',
   keep: 'border-emerald-400 bg-emerald-700 hover:bg-emerald-600',
   left: 'border-violet-400 bg-violet-600 hover:bg-violet-500',
   right: 'border-emerald-400 bg-emerald-700 hover:bg-emerald-600',
   move: 'border-violet-400 bg-violet-600 hover:bg-violet-500',
+  found: 'border-sky-400 bg-sky-600 hover:bg-sky-500',
+  next: 'border-violet-400 bg-violet-600 hover:bg-violet-500',
 }
 
-export function PlayControls({ options, onChoose }: PlayControlsProps) {
+export function PlayControls<TOption extends AnyPromptOption>({
+  options,
+  onChoose,
+}: PlayControlsProps<TOption>) {
   return (
     <div className="flex gap-3">
       {options.map((option) => (

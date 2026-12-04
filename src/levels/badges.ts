@@ -1,4 +1,5 @@
-import type { GameMode } from '../game/core/types'
+import { getSortingAlgorithm } from '../algorithms/registry'
+import { getSearchingAlgorithm } from '../algorithms/searchRegistry'
 import type { Progress } from '../schemas/progress'
 import { MAX_STARS } from '../schemas/progress'
 import { getStars } from './progress'
@@ -14,9 +15,9 @@ export interface BadgeDef {
 function allDone(
   progress: Progress,
   levels: readonly LevelDef[],
-  mode: GameMode,
+  predicate: (level: LevelDef) => boolean,
 ): boolean {
-  const group = levels.filter((l) => l.mode === mode)
+  const group = levels.filter(predicate)
   return group.length > 0 && group.every((l) => getStars(progress, l.id) >= 1)
 }
 
@@ -37,14 +38,21 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'all-sorts',
     name: 'All Sorts Complete',
-    description: 'Finish every Be the algorithm level.',
-    isEarned: (p, levels) => allDone(p, levels, 'be-the-algorithm'),
+    description: 'Finish every Be the algorithm sort level.',
+    isEarned: (p, levels) =>
+      allDone(
+        p,
+        levels,
+        (l) =>
+          l.mode === 'be-the-algorithm' &&
+          getSortingAlgorithm(l.algorithmId) !== undefined,
+      ),
   },
   {
     id: 'mind-reader',
     name: 'Mind Reader',
     description: 'Finish every Predict level.',
-    isEarned: (p, levels) => allDone(p, levels, 'predict'),
+    isEarned: (p, levels) => allDone(p, levels, (l) => l.mode === 'predict'),
   },
   {
     id: 'race-winner',
@@ -52,6 +60,17 @@ export const BADGES: readonly BadgeDef[] = [
     description: 'Call a race correctly.',
     isEarned: (p, levels) =>
       levels.some((l) => l.mode === 'race' && getStars(p, l.id) === MAX_STARS),
+  },
+  {
+    id: 'search-explorer',
+    name: 'Search Explorer',
+    description: 'Finish every searching level.',
+    isEarned: (p, levels) =>
+      allDone(
+        p,
+        levels,
+        (l) => getSearchingAlgorithm(l.algorithmId) !== undefined,
+      ),
   },
   {
     id: 'arcade-hero',

@@ -115,4 +115,57 @@ describe('ChallengeScreen', () => {
     )
     expect(screen.getByRole('alert')).toHaveTextContent('does not support')
   })
+
+  it('plays binary search in Be the algorithm with target', () => {
+    render(
+      <ChallengeScreen
+        share={{
+          algo: 'binary-search',
+          values: [5, 12, 19, 27, 34],
+          order: 'asc',
+          mode: 'be-the-algorithm',
+          target: 27,
+        }}
+        onBack={() => {}}
+      />,
+    )
+    expect(
+      screen.getByRole('heading', { name: 'Challenge: Binary Search' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /^go right/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('rejects unsorted binary search shares and Beat for searching', () => {
+    const { rerender } = render(
+      <ChallengeScreen
+        share={{
+          algo: 'binary-search',
+          values: [9, 2, 5],
+          order: 'asc',
+          mode: 'be-the-algorithm',
+          target: 5,
+        }}
+        onBack={() => {}}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'requires a sorted list',
+    )
+
+    rerender(
+      <ChallengeScreen
+        share={{
+          algo: 'linear-search',
+          values: [9, 2, 5],
+          order: 'asc',
+          mode: 'beat-the-algorithm',
+          target: 5,
+        }}
+        onBack={() => {}}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('does not support')
+  })
 })

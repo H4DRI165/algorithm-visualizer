@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getSortingAlgorithm } from '../../../algorithms/registry'
+import { getAlgorithm } from '../../../algorithms/registry'
 import type { GameMode } from '../../../game/core/types'
 import { BADGES, earnedBadgeIds } from '../../../levels/badges'
 import { getStars, isUnlocked, totalStars } from '../../../levels/progress'
@@ -43,6 +43,18 @@ const WORLD_INFO: Record<string, { name: string; blurb: string }> = {
   race: {
     name: 'Race',
     blurb: 'Guess which algorithm needs fewer operations.',
+  },
+  linear: {
+    name: 'Linear Search',
+    blurb: 'Check each box one by one until you find the target.',
+  },
+  binary: {
+    name: 'Binary Search',
+    blurb: 'Cut a sorted row in half on every look.',
+  },
+  search: {
+    name: 'Search Challenges',
+    blurb: 'Predict and race the searching algorithms.',
   },
 }
 
@@ -358,14 +370,14 @@ export function LevelMap({
 
           <ul className="flex flex-col gap-1 text-sm text-slate-200">
             <li>
-              {getSortingAlgorithm(selected.algorithmId)?.name ??
-                selected.algorithmId}
+              {getAlgorithm(selected.algorithmId)?.name ?? selected.algorithmId}
               {selected.rivalId &&
-                ` vs ${getSortingAlgorithm(selected.rivalId)?.name ?? selected.rivalId}`}
+                ` vs ${getAlgorithm(selected.rivalId)?.name ?? selected.rivalId}`}
             </li>
             <li>
-              {selected.order === 'asc' ? 'Ascending' : 'Descending'},{' '}
-              {selected.input.length} boxes
+              {selected.target !== undefined
+                ? `Target ${selected.target}, ${selected.input.length} boxes`
+                : `${selected.order === 'asc' ? 'Ascending' : 'Descending'}, ${selected.input.length} boxes`}
             </li>
             {(selected.mode === 'be-the-algorithm' ||
               selected.mode === 'predict') && <li>{selected.lives} lives</li>}

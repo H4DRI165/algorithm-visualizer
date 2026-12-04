@@ -3,35 +3,45 @@ import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
 } from '../../../algorithms/registry'
-import type { Order } from '../../../algorithms/types'
+import type { SearchingAlgorithm } from '../../../algorithms/searchRegistry'
+import type { SearchStep } from '../../../algorithms/searching/types'
+import type { Order, SortStep } from '../../../algorithms/types'
+import type { CodeListing } from '../../../code/listing'
 import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   type StarRules,
+  type Stars,
 } from '../../../game/core/scoring'
+import type { GameState } from '../../../game/core/types'
+import type { PredictPrompt } from '../../../game/modes/predict'
+import { stackFor } from '../../../game/views/stackView'
+import type { Tutor } from '../../../game/views/tutor'
 import { isTypingTarget } from '../../../hooks/common/keyboard'
+import { useListing } from '../../../hooks/common/useListing'
+import { useGameSounds } from '../../../hooks/game/useGameSounds'
 import { usePredictGame } from '../../../hooks/game/usePredictGame'
+import { useSearchPredictGame } from '../../../hooks/game/useSearchPredictGame'
 import { Board } from '../../board/Board'
+import type { BoxState } from '../../board/boxState'
 import { CodeView } from '../../code/CodeView'
+import { EndPanel } from '../../game/EndPanel'
 import { Feedback } from '../../game/Feedback'
 import { Hud } from '../../game/Hud'
 import { PredictCards } from '../../game/PredictCards'
-import { SplitLayout } from '../../layout/SplitLayout'
-import { WatchScreen } from '../watch/WatchScreen'
-import type { GameResult } from '../play/PlayScreen'
-import { useGameSounds } from '../../../hooks/game/useGameSounds'
-import { useListing } from '../../../hooks/common/useListing'
-import { AboutPanel } from '../../learn/AboutPanel'
-import { stackFor } from '../../../game/views/stackView'
-import { EndPanel } from '../../game/EndPanel'
 import { PromptCard } from '../../game/PromptCard'
+import { SplitLayout } from '../../layout/SplitLayout'
+import { AboutPanel } from '../../learn/AboutPanel'
+import type { GameResult } from '../play/PlayScreen'
+import { WatchScreen } from '../watch/WatchScreen'
 
 interface PredictScreenProps {
   title: string
   input: readonly number[]
   order?: Order
+  target?: number
   lives?: number
-  algorithm?: SortingAlgorithm
+  algorithm?: SortingAlgorithm | SearchingAlgorithm
   starRules?: StarRules
   onComplete?: (result: GameResult) => void
   endActions?: ReactNode
@@ -40,25 +50,56 @@ interface PredictScreenProps {
 const START_HINT =
   'Look at the board and the code, then pick what the algorithm does next.'
 
-export function PredictScreen({
+interface PredictViewProps {
+  title: string
+  input: readonly number[]
+  target?: number
+  algorithm: SortingAlgorithm | SearchingAlgorithm
+  listing: CodeListing
+  steps: readonly SortStep[] | readonly SearchStep[]
+  state: GameState
+  maxLives: number
+  values: number[]
+  states: BoxState[]
+  anchor?: string
+  vars?: Record<string, number>
+  tutor?: Tutor
+  prompt: PredictPrompt | null
+  stars: Stars
+  onPlay: (optionId: string) => void
+  onSpendHint: () => void
+  onRestart: () => void
+  onComplete?: (result: GameResult) => void
+  endActions?: ReactNode
+}
+
+function PredictView({
   title,
   input,
-  order = 'asc',
-  lives = DEFAULT_LIVES,
-  algorithm = bubbleSortAlgorithm,
-  starRules = DEFAULT_STAR_RULES,
+  target,
+  algorithm,
+  listing,
+  steps,
+  state,
+  maxLives,
+  values,
+  states,
+  anchor,
+  vars,
+  tutor,
+  prompt,
+  stars,
+  onPlay,
+  onSpendHint,
+  onRestart,
   onComplete,
   endActions,
-}: PredictScreenProps) {
-  const game = usePredictGame(algorithm, input, order, lives, starRules)
-  const { state, prompt, play, spendHint } = game
+}: PredictViewProps) {
   useGameSounds(state.lastResult, state.status)
   const playing = state.status === 'playing'
   const options = prompt?.options
-  const listing = useListing(algorithm, order)
 
-  const { status, score } = state
-  const { stars } = game
+  const { status, score, cursor } = state
   useEffect(() => {
     if (status === 'won') onComplete?.({ stars, score })
   }, [status, stars, score, onComplete])
@@ -68,11 +109,10 @@ export function PredictScreen({
 
   // Open Watch at the step before the question, so the answer stays hidden
   // until the player chooses to step forward.
-  const { cursor } = state
   const openHint = useCallback(() => {
-    spendHint()
+    onSpendHint()
     setWatchFrom(cursor)
-  }, [spendHint, cursor])
+  }, [onSpendHint, cursor])
 
   useEffect(() => {
     if (watching) return
@@ -81,23 +121,24 @@ export function PredictScreen({
       if (isTypingTarget(e.target)) return
       if (/^[1-9]$/.test(e.key)) {
         const option = options?.[Number(e.key) - 1]
-        if (option) play(option.id)
+        if (option) onPlay(option.id)
       } else if (e.key.toLowerCase() === 'h' && playing) {
         openHint()
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [watching, playing, options, play, openHint])
+  }, [watching, playing, options, onPlay, openHint])
 
   if (watchFrom !== null) {
     return (
       <WatchScreen
         title={`Watch: ${title}`}
         input={input}
-        steps={game.steps}
+        steps={steps}
         listing={listing}
         algorithm={algorithm}
+        target={target}
         startAt={watchFrom}
         onClose={() => setWatchFrom(null)}
         closeLabel="Back to game"
@@ -114,7 +155,7 @@ export function PredictScreen({
 
       <Hud
         lives={state.lives}
-        maxLives={game.maxLives}
+        maxLives={maxLives}
         score={state.score}
         streak={state.streak}
         mistakes={state.mistakes}
@@ -124,7 +165,7 @@ export function PredictScreen({
       <SplitLayout
         board={
           <>
-            <Board values={game.values} states={game.states} />
+            <Board values={values} states={states} target={target} />
 
             <Feedback result={state.lastResult} fallback="" />
 
@@ -135,7 +176,7 @@ export function PredictScreen({
                   question={prompt.question}
                   note={START_HINT}
                 >
-                  <PredictCards options={prompt.options} onChoose={play} />
+                  <PredictCards options={prompt.options} onChoose={onPlay} />
                 </PromptCard>
               )
             ) : (
@@ -143,12 +184,12 @@ export function PredictScreen({
                 title={
                   state.status === 'won' ? 'Level complete!' : 'Out of lives'
                 }
-                stars={game.stars}
+                stars={stars}
               >
                 {endActions}
                 <button
                   type="button"
-                  onClick={game.restart}
+                  onClick={onRestart}
                   className="rounded-lg border-2 border-sky-400 bg-sky-500/20 px-6 py-2 font-semibold hover:bg-sky-500/30 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
                 >
                   Play again
@@ -167,15 +208,13 @@ export function PredictScreen({
         code={
           <CodeView
             listing={listing}
-            anchor={game.anchor}
-            vars={game.vars}
+            anchor={anchor}
+            vars={vars}
             stack={stackFor(
-              game.steps,
-              playing && state.cursor > 0
-                ? game.steps[state.cursor - 1]
-                : undefined,
+              steps,
+              playing && state.cursor > 0 ? steps[state.cursor - 1] : undefined,
             )}
-            tutor={game.tutor}
+            tutor={tutor}
             collapseOnSmall
           />
         }
@@ -183,4 +222,103 @@ export function PredictScreen({
       <AboutPanel algorithm={algorithm} />
     </section>
   )
+}
+
+function SortPredictScreen({
+  title,
+  input,
+  order = 'asc',
+  lives = DEFAULT_LIVES,
+  algorithm,
+  starRules = DEFAULT_STAR_RULES,
+  onComplete,
+  endActions,
+}: Omit<PredictScreenProps, 'algorithm' | 'target'> & {
+  algorithm: SortingAlgorithm
+}) {
+  const game = usePredictGame(algorithm, input, order, lives, starRules)
+  const listing = useListing(algorithm, order)
+
+  return (
+    <PredictView
+      title={title}
+      input={input}
+      algorithm={algorithm}
+      listing={listing}
+      steps={game.steps}
+      state={game.state}
+      maxLives={game.maxLives}
+      values={game.values}
+      states={game.states}
+      anchor={game.anchor}
+      vars={game.vars}
+      tutor={game.tutor}
+      prompt={game.prompt}
+      stars={game.stars}
+      onPlay={game.play}
+      onSpendHint={game.spendHint}
+      onRestart={game.restart}
+      onComplete={onComplete}
+      endActions={endActions}
+    />
+  )
+}
+
+function SearchPredictScreen({
+  title,
+  input,
+  target,
+  lives = DEFAULT_LIVES,
+  algorithm,
+  starRules = DEFAULT_STAR_RULES,
+  onComplete,
+  endActions,
+}: Omit<PredictScreenProps, 'algorithm' | 'order'> & {
+  algorithm: SearchingAlgorithm
+  target: number
+}) {
+  const game = useSearchPredictGame(algorithm, input, target, lives, starRules)
+  const listing = useListing(algorithm)
+
+  return (
+    <PredictView
+      title={title}
+      input={input}
+      target={target}
+      algorithm={algorithm}
+      listing={listing}
+      steps={game.steps}
+      state={game.state}
+      maxLives={game.maxLives}
+      values={game.values}
+      states={game.states}
+      anchor={game.anchor}
+      vars={game.vars}
+      tutor={game.tutor}
+      prompt={game.prompt}
+      stars={game.stars}
+      onPlay={game.play}
+      onSpendHint={game.spendHint}
+      onRestart={game.restart}
+      onComplete={onComplete}
+      endActions={endActions}
+    />
+  )
+}
+
+export function PredictScreen({
+  algorithm = bubbleSortAlgorithm,
+  target,
+  ...rest
+}: PredictScreenProps) {
+  if (algorithm.category === 'searching') {
+    return (
+      <SearchPredictScreen
+        {...rest}
+        algorithm={algorithm}
+        target={target ?? rest.input[0] ?? 0}
+      />
+    )
+  }
+  return <SortPredictScreen {...rest} algorithm={algorithm} />
 }

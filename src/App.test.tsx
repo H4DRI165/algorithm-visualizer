@@ -178,6 +178,22 @@ describe('App', () => {
     }
   })
 
+  it('opens a shared searching challenge from the link', () => {
+    window.location.hash =
+      '#algo=binary-search&order=asc&mode=be-the-algorithm&values=3,9,15,22&target=15'
+    try {
+      render(<App />)
+      expect(
+        screen.getByRole('heading', { name: 'Challenge: Binary Search' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /^go right/i }),
+      ).toBeInTheDocument()
+    } finally {
+      window.location.hash = ''
+    }
+  })
+
   it('has a skip link and a sound toggle that starts off', () => {
     render(<App />)
     expect(

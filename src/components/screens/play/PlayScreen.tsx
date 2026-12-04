@@ -3,30 +3,44 @@ import {
   bubbleSortAlgorithm,
   type SortingAlgorithm,
 } from '../../../algorithms/registry'
-import type { Order } from '../../../algorithms/types'
+import type { SearchingAlgorithm } from '../../../algorithms/searchRegistry'
+import type { SearchStep } from '../../../algorithms/searching/types'
+import type { Order, SortStep } from '../../../algorithms/types'
+import type { CodeListing } from '../../../code/listing'
 import {
   DEFAULT_LIVES,
   DEFAULT_STAR_RULES,
   type StarRules,
   type Stars,
 } from '../../../game/core/scoring'
+import type { GameState } from '../../../game/core/types'
+import type { SearchMove } from '../../../game/modes/searchPlay'
+import type { BoxState } from '../../board/boxState'
+import type { Prompt, PromptOption } from '../../../game/views/prompt'
+import type {
+  SearchPrompt,
+  SearchPromptOption,
+} from '../../../game/views/searchPrompt'
+import { stackFor } from '../../../game/views/stackView'
+import type { Tutor } from '../../../game/views/tutor'
+import type { Zone } from '../../../game/views/zones'
 import { isTypingTarget } from '../../../hooks/common/keyboard'
+import { useListing } from '../../../hooks/common/useListing'
+import { useFlashAnchor } from '../../../hooks/game/useFlashAnchor'
 import { useGame } from '../../../hooks/game/useGame'
+import { useGameSounds } from '../../../hooks/game/useGameSounds'
+import { useSearchGame } from '../../../hooks/game/useSearchGame'
 import { Board } from '../../board/Board'
+import { HeapTree } from '../../board/HeapTree'
 import { CodeView } from '../../code/CodeView'
+import { EndPanel } from '../../game/EndPanel'
 import { Feedback } from '../../game/Feedback'
 import { Hud } from '../../game/Hud'
 import { PlayControls } from '../../game/PlayControls'
-import { SplitLayout } from '../../layout/SplitLayout'
-import { WatchScreen } from '../watch/WatchScreen'
-import { useFlashAnchor } from '../../../hooks/game/useFlashAnchor'
-import { useGameSounds } from '../../../hooks/game/useGameSounds'
-import { useListing } from '../../../hooks/common/useListing'
-import { AboutPanel } from '../../learn/AboutPanel'
-import { stackFor } from '../../../game/views/stackView'
-import { EndPanel } from '../../game/EndPanel'
 import { PromptCard } from '../../game/PromptCard'
-import { HeapTree } from '../../board/HeapTree'
+import { SplitLayout } from '../../layout/SplitLayout'
+import { AboutPanel } from '../../learn/AboutPanel'
+import { WatchScreen } from '../watch/WatchScreen'
 
 export interface GameResult {
   stars: Stars
@@ -37,33 +51,77 @@ interface PlayScreenProps {
   title: string
   input: readonly number[]
   order?: Order
+  target?: number
   lives?: number
-  algorithm?: SortingAlgorithm
+  algorithm?: SortingAlgorithm | SearchingAlgorithm
   starRules?: StarRules
   onComplete?: (result: GameResult) => void
   endActions?: ReactNode
 }
 
-export function PlayScreen({
+interface PlayViewProps<TOption extends PromptOption | SearchPromptOption> {
+  title: string
+  input: readonly number[]
+  target?: number
+  algorithm: SortingAlgorithm | SearchingAlgorithm
+  listing: CodeListing
+  steps: readonly SortStep[] | readonly SearchStep[]
+  state: GameState
+  maxLives: number
+  values: number[]
+  states: BoxState[]
+  anchor?: string
+  flashAnchor?: string
+  vars?: Record<string, number>
+  ptr?: Record<string, number>
+  zones?: (Zone | undefined)[]
+  tutor?: Tutor
+  prompt:
+    | (Omit<Prompt, 'options'> & { options: TOption[] })
+    | (Omit<SearchPrompt, 'options'> & { options: TOption[] })
+    | null
+  hint: string
+  stars: Stars
+  showHeapTree?: boolean
+  onPlay: (move: TOption['move']) => void
+  onSpendHint: () => void
+  onRestart: () => void
+  onComplete?: (result: GameResult) => void
+  endActions?: ReactNode
+}
+
+function PlayView<TOption extends PromptOption | SearchPromptOption>({
   title,
   input,
-  order = 'asc',
-  lives = DEFAULT_LIVES,
-  algorithm = bubbleSortAlgorithm,
-  starRules = DEFAULT_STAR_RULES,
+  target,
+  algorithm,
+  listing,
+  steps,
+  state,
+  maxLives,
+  values,
+  states,
+  anchor,
+  flashAnchor,
+  vars,
+  ptr,
+  zones,
+  tutor,
+  prompt,
+  hint,
+  stars,
+  showHeapTree = false,
+  onPlay,
+  onSpendHint,
+  onRestart,
   onComplete,
   endActions,
-}: PlayScreenProps) {
-  const game = useGame(algorithm, input, order, lives, starRules)
-  const { state, prompt, play, spendHint } = game
-  const flashAnchor = useFlashAnchor(game.steps, state.cursor)
+}: PlayViewProps<TOption>) {
   useGameSounds(state.lastResult, state.status)
   const playing = state.status === 'playing'
   const options = prompt?.options
-  const listing = useListing(algorithm, order)
 
-  const { status, score } = state
-  const { stars } = game
+  const { status, score, cursor } = state
   useEffect(() => {
     if (status === 'won') onComplete?.({ stars, score })
   }, [status, stars, score, onComplete])
@@ -71,11 +129,10 @@ export function PlayScreen({
   const [watchFrom, setWatchFrom] = useState<number | null>(null)
   const watching = watchFrom !== null
 
-  const { cursor } = state
   const openHint = useCallback(() => {
-    spendHint()
+    onSpendHint()
     setWatchFrom(cursor + 1)
-  }, [spendHint, cursor])
+  }, [onSpendHint, cursor])
 
   useEffect(() => {
     if (watching) return
@@ -84,21 +141,22 @@ export function PlayScreen({
       if (isTypingTarget(e.target)) return
       const key = e.key.toLowerCase()
       const option = options?.find((o) => o.shortcut.toLowerCase() === key)
-      if (option) play(option.move)
+      if (option) onPlay(option.move)
       else if (key === 'h' && playing) openHint()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [watching, playing, options, play, openHint])
+  }, [watching, playing, options, onPlay, openHint])
 
   if (watchFrom !== null) {
     return (
       <WatchScreen
         title={`Watch: ${title}`}
         input={input}
-        steps={game.steps}
+        steps={steps}
         listing={listing}
         algorithm={algorithm}
+        target={target}
         startAt={watchFrom}
         onClose={() => setWatchFrom(null)}
         closeLabel="Back to game"
@@ -115,7 +173,7 @@ export function PlayScreen({
 
       <Hud
         lives={state.lives}
-        maxLives={game.maxLives}
+        maxLives={maxLives}
         score={state.score}
         streak={state.streak}
         mistakes={state.mistakes}
@@ -126,17 +184,14 @@ export function PlayScreen({
         board={
           <>
             <Board
-              values={game.values}
-              states={game.states}
-              pointers={game.ptr}
-              zones={game.zones}
+              values={values}
+              states={states}
+              pointers={ptr}
+              zones={zones}
+              target={target}
             />
-            {algorithm.compareStyle === 'heap' && (
-              <HeapTree
-                values={game.values}
-                states={game.states}
-                pointers={game.ptr}
-              />
+            {showHeapTree && (
+              <HeapTree values={values} states={states} pointers={ptr} />
             )}
 
             <Feedback result={state.lastResult} fallback="" />
@@ -146,9 +201,9 @@ export function PlayScreen({
                 <PromptCard
                   eyebrow={prompt.title}
                   question={prompt.question}
-                  note={`Rule: ${game.hint}`}
+                  note={`Rule: ${hint}`}
                 >
-                  <PlayControls options={prompt.options} onChoose={play} />
+                  <PlayControls options={prompt.options} onChoose={onPlay} />
                 </PromptCard>
               )
             ) : (
@@ -156,12 +211,12 @@ export function PlayScreen({
                 title={
                   state.status === 'won' ? 'Level complete!' : 'Out of lives'
                 }
-                stars={game.stars}
+                stars={stars}
               >
                 {endActions}
                 <button
                   type="button"
-                  onClick={game.restart}
+                  onClick={onRestart}
                   className="rounded-lg border-2 border-sky-400 bg-sky-500/20 px-6 py-2 font-semibold hover:bg-sky-500/30 focus:outline-2 focus:outline-offset-2 focus:outline-sky-400"
                 >
                   Play again
@@ -180,14 +235,11 @@ export function PlayScreen({
         code={
           <CodeView
             listing={listing}
-            anchor={game.anchor}
+            anchor={anchor}
             flashAnchor={flashAnchor}
-            vars={game.vars}
-            stack={stackFor(
-              game.steps,
-              playing ? game.steps[state.cursor] : undefined,
-            )}
-            tutor={game.tutor}
+            vars={vars}
+            stack={stackFor(steps, playing ? steps[state.cursor] : undefined)}
+            tutor={tutor}
             collapseOnSmall
           />
         }
@@ -195,4 +247,111 @@ export function PlayScreen({
       <AboutPanel algorithm={algorithm} />
     </section>
   )
+}
+
+function SortPlayScreen({
+  title,
+  input,
+  order = 'asc',
+  lives = DEFAULT_LIVES,
+  algorithm,
+  starRules = DEFAULT_STAR_RULES,
+  onComplete,
+  endActions,
+}: Omit<PlayScreenProps, 'algorithm' | 'target'> & {
+  algorithm: SortingAlgorithm
+}) {
+  const game = useGame(algorithm, input, order, lives, starRules)
+  const flashAnchor = useFlashAnchor(game.steps, game.state.cursor)
+  const listing = useListing(algorithm, order)
+
+  return (
+    <PlayView<PromptOption>
+      title={title}
+      input={input}
+      algorithm={algorithm}
+      listing={listing}
+      steps={game.steps}
+      state={game.state}
+      maxLives={game.maxLives}
+      values={game.values}
+      states={game.states}
+      anchor={game.anchor}
+      flashAnchor={flashAnchor}
+      vars={game.vars}
+      ptr={game.ptr}
+      zones={game.zones}
+      tutor={game.tutor}
+      prompt={game.prompt}
+      hint={game.hint}
+      stars={game.stars}
+      showHeapTree={algorithm.compareStyle === 'heap'}
+      onPlay={game.play}
+      onSpendHint={game.spendHint}
+      onRestart={game.restart}
+      onComplete={onComplete}
+      endActions={endActions}
+    />
+  )
+}
+
+function SearchPlayScreen({
+  title,
+  input,
+  target,
+  lives = DEFAULT_LIVES,
+  algorithm,
+  starRules = DEFAULT_STAR_RULES,
+  onComplete,
+  endActions,
+}: Omit<PlayScreenProps, 'algorithm' | 'order'> & {
+  algorithm: SearchingAlgorithm
+  target: number
+}) {
+  const game = useSearchGame(algorithm, input, target, lives, starRules)
+  const listing = useListing(algorithm)
+
+  return (
+    <PlayView<SearchPromptOption>
+      title={title}
+      input={input}
+      target={target}
+      algorithm={algorithm}
+      listing={listing}
+      steps={game.steps}
+      state={game.state}
+      maxLives={game.maxLives}
+      values={game.values}
+      states={game.states}
+      anchor={game.anchor}
+      vars={game.vars}
+      ptr={game.ptr}
+      tutor={game.tutor}
+      prompt={game.prompt}
+      hint={game.hint}
+      stars={game.stars}
+      onPlay={(move: SearchMove) => game.play(move)}
+      onSpendHint={game.spendHint}
+      onRestart={game.restart}
+      onComplete={onComplete}
+      endActions={endActions}
+    />
+  )
+}
+
+export function PlayScreen({
+  algorithm = bubbleSortAlgorithm,
+  target,
+  ...rest
+}: PlayScreenProps) {
+  if (algorithm.category === 'searching') {
+    return (
+      <SearchPlayScreen
+        {...rest}
+        algorithm={algorithm}
+        target={target ?? rest.input[0] ?? 0}
+      />
+    )
+  }
+  return <SortPlayScreen {...rest} algorithm={algorithm} />
 }

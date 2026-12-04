@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { BADGES } from '../../../levels/badges'
 import { LEVELS } from '../../../levels/levels'
 import { emptyProgress, recordStars } from '../../../levels/progress'
 import { LevelMap } from './LevelMap'
@@ -56,7 +57,9 @@ describe('LevelMap', () => {
       screen.getByRole('button', { name: 'Level 2: Five Boxes, 1 of 3 stars' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Level 3:/ })).toBeEnabled()
-    expect(screen.getByText(/of 63/)).toHaveTextContent('Stars: 4 of 63')
+    expect(
+      screen.getByText(new RegExp(`of ${LEVELS.length * 3}`)),
+    ).toHaveTextContent(`Stars: 4 of ${LEVELS.length * 3}`)
   })
 
   it('tapping a node opens its details, and Play reports the id', async () => {
@@ -152,7 +155,9 @@ describe('LevelMap', () => {
   it('the trophy button tells how many badges are earned', () => {
     setup(recordStars(emptyProgress(), 'bubble-1', 3))
     expect(
-      screen.getByRole('button', { name: 'Trophy room, 2 of 7 earned' }),
+      screen.getByRole('button', {
+        name: `Trophy room, 2 of ${BADGES.length} earned`,
+      }),
     ).toBeInTheDocument()
   })
 

@@ -1,14 +1,19 @@
+import type { SearchWatchView } from '../../game/views/searchView'
 import type { WatchView } from '../../game/views/watchView'
 import { Board } from '../board/Board'
 
 interface RacePanelProps {
   name: string
-  view: WatchView
+  view: WatchView | SearchWatchView
   finished: boolean
+  target?: number
 }
 
-export function RacePanel({ name, view, finished }: RacePanelProps) {
-  const operations = view.comparisons + view.swaps + view.writes
+export function RacePanel({ name, view, finished, target }: RacePanelProps) {
+  const isSort = 'swaps' in view
+  const operations = isSort
+    ? view.comparisons + view.swaps + view.writes
+    : view.comparisons
 
   return (
     <section
@@ -23,11 +28,20 @@ export function RacePanel({ name, view, finished }: RacePanelProps) {
           </span>
         )}
       </div>
-      <Board values={view.values} states={view.states} />
+      <Board values={view.values} states={view.states} target={target} />
       <p className="text-center text-sm text-slate-300">
-        Operations <strong>{operations}</strong> ({view.comparisons} comparisons
-        + {view.swaps} swaps
-        {view.writes > 0 && ` + ${view.writes} writes`})
+        {isSort ? (
+          <>
+            Operations <strong>{operations}</strong> ({view.comparisons}{' '}
+            comparisons + {view.swaps} swaps
+            {view.writes > 0 && ` + ${view.writes} writes`})
+          </>
+        ) : (
+          <>
+            Operations <strong>{operations}</strong> ({view.comparisons}{' '}
+            comparisons)
+          </>
+        )}
       </p>
     </section>
   )

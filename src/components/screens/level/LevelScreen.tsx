@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { getSortingAlgorithm } from '../../../algorithms/registry'
+import { getAlgorithm } from '../../../algorithms/registry'
 import type { LevelDef } from '../../../levels/types'
 import { BeatScreen } from '../beat/BeatScreen'
 import { PlayScreen } from '../play/PlayScreen'
@@ -29,7 +29,7 @@ export function LevelScreen({
     [level.id, onComplete],
   )
 
-  const algorithm = getSortingAlgorithm(level.algorithmId)
+  const algorithm = getAlgorithm(level.algorithmId)
   if (!algorithm) {
     return <p role="alert">Unknown algorithm: {level.algorithmId}</p>
   }
@@ -39,6 +39,7 @@ export function LevelScreen({
     algorithm,
     input: level.input,
     order: level.order,
+    target: level.target,
     lives: level.lives,
     starRules: level.stars,
     onComplete: handleComplete,
@@ -55,7 +56,7 @@ export function LevelScreen({
 
   let game
   if (level.mode === 'race') {
-    const rival = level.rivalId ? getSortingAlgorithm(level.rivalId) : undefined
+    const rival = level.rivalId ? getAlgorithm(level.rivalId) : undefined
     if (!rival) {
       return <p role="alert">Unknown rival: {level.rivalId ?? 'none'}</p>
     }
@@ -63,7 +64,10 @@ export function LevelScreen({
   } else if (level.mode === 'predict') {
     game = <PredictScreen {...gameProps} />
   } else if (level.mode === 'beat-the-algorithm') {
-    game = <BeatScreen {...gameProps} />
+    if (algorithm.category !== 'sorting') {
+      return <p role="alert">{algorithm.name} does not support Beat mode.</p>
+    }
+    game = <BeatScreen {...gameProps} algorithm={algorithm} />
   } else {
     game = <PlayScreen {...gameProps} />
   }

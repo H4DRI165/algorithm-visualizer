@@ -17,6 +17,23 @@ describe('share links', () => {
     expect(parseShareHash(hash)).toEqual(state)
   })
 
+  it('round-trips a searching share with target and rejects invalid targets', () => {
+    const searchShare: ShareState = {
+      algo: 'binary-search',
+      values: [3, 9, 15, 22],
+      order: 'asc',
+      mode: 'be-the-algorithm',
+      target: 15,
+    }
+    const hash = encodeShare(searchShare)
+    expect(hash).toContain('&target=15')
+    expect(parseShareHash(hash)).toEqual(searchShare)
+    expect(
+      parseShareHash(`${hash.replace('target=15', 'target=100')}`),
+    ).toBeNull()
+    expect(parseShareHash(`${hash.replace('target=15', 'target=')}`)).toBeNull()
+  })
+
   it('accepts a hash without the leading #', () => {
     expect(parseShareHash(encodeShare(state).slice(1))).toEqual(state)
   })
