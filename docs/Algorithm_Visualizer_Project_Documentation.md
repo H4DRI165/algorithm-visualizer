@@ -1,16 +1,16 @@
 # Algorithm Visualizer: Project Documentation
 
-Version 0.10 · Draft · Updated December 2, 2026
+Version 0.11 · Draft · Updated December 4, 2026
 
-> **Change summary (0.9 → 0.10).** This version brings the document back in line with the code. Added: background music, the heap tree view, quick sort pivot zones, pointer labels, value-aware prompt wording (`PromptCard`, `EndPanel`), the fast operation counters (`opCounts.ts`), `ScalingSection`, and the real level-map layout. The "adding a sort" checklist now includes the op counter and the other registries. Section numbers are now continuous. This is a full document, not a list of edits. Items marked **(decided)** were open questions in earlier versions.
+> **Change summary (0.10 → 0.11).** Completed Phase 17 (searching algorithms: linear and binary search across listings in TS/Python/Java, board/watch views, Be the algorithm, Predict, Race, Free practice, share links, 6 campaign levels, and the Search Explorer badge). Also updated security status to reflect CSP and security headers already deployed in `vercel.json`.
 
 ## 1. Overview
 
 - Game types: all four are **built** (Be the algorithm, Predict, Beat the algorithm, Race).
-- Progress systems: levels with 1 to 3 stars (**21 levels**, 63 stars), Arcade with personal best, **7 badges (derived from progress, not stored)**.
-- Algorithm categories: sorting has **six** algorithms (bubble, selection, insertion, merge, quick, heap). Searching and pathfinding are still planned.
+- Progress systems: levels with 1 to 3 stars (**27 levels**, 81 stars), Arcade with personal best, **8 badges (derived from progress, not stored)**.
+- Algorithm categories: sorting has **six** algorithms (bubble, selection, insertion, merge, quick, heap) and searching has **two** (linear, binary). Pathfinding is still planned.
 - Extra screens: Free practice, shareable challenge links, About the sorts (charts).
-- Code listings in three languages: TypeScript, Python, Java.
+- Code listings in three languages: TypeScript, Python, Java (for all six sorts and both searches).
 - Optional audio: sound effects and a background music loop. Both are **off by default**.
 
 ## 2. Key Decisions
@@ -32,7 +32,7 @@ Version 0.10 · Draft · Updated December 2, 2026
 - **Audio is a bonus, never a dependency. (decided)** Sound effects (`audio/tone.ts`) and music (`audio/music.ts`) are off by default, play at a low fixed volume, remember only an explicit "on", and swallow every Web Audio error so the game never breaks.
 - **Fast op counters for the charts.** The About charts go up to 1000 boxes, so `algorithms/sorting/opCounts.ts` counts operations without building steps. A test proves each counter equals `countWork(run(input))`, and another fails if a sort has no counter.
 - **Prompts use the board values.** `getPrompt` gets the values before the step, so questions read "Is 2 bigger than 1?" with Yes/No details. Without values it falls back to the long wording ("Compare 2 and 1. Should these two swap?").
-- **Searching is a parallel track, not a generalization of sorting. (decided)** `SearchStep` (`algorithms/searching/types.ts`) and `searchRegistry.ts` sit beside the sorting types. Both searches share four moves: `compare`, `discard` (an inclusive range), `found`, `missing`. Linear search discards one box at a time, so every view treats both searches the same way. We reuse only `AlgorithmDef`, `BaseStep`, `CodeListing`, `usePlayback` and `Board`. `LevelDef`, `ShareState`, Arcade and Practice are extended in a later slice.
+- **Searching is a parallel track, not a generalization of sorting. (decided)** `SearchStep` (`algorithms/searching/types.ts`), `searchRegistry.ts`, `searchPlay.ts`, `searchPredict.ts`, `searchPrompt.ts`, and `searchView.ts` sit beside the sorting modules. Both searches share four moves: `compare`, `discard` (an inclusive range), `found`, `missing`. Linear search discards one box at a time, so every view treats both searches the same way. `LevelDef`, `ShareState`, `Board`, `WatchScreen`, `PlayScreen`, `PredictScreen`, `RaceScreen`, and `PracticeScreen` support both categories via `getAlgorithm`.
 
 ## 3. Screens
 
@@ -47,8 +47,8 @@ Version 0.10 · Draft · Updated December 2, 2026
 5. **Race:** two panels, guess, shared playback clock, Pause or Play, "Skip to result".
 6. **Watch:** playback controls, timeline, speed, step log, code, variables and call stack. The **About panel is shown when the caller passes `algorithm`**, which Play, Predict and Beat all do (see section 16). Opened by hints, "Watch replay" and "Watch the algorithm".
 7. **Arcade:** endless rounds drawn from all six sorts, lives and score carry over, best score saved. No hints, tutor or About panel. Shows a heap tree on heap sort rounds.
-8. **Practice:** a one-line summary of the setup with Edit setup and New puzzle. The setup sheet picks algorithm, order, starting shape, box count and mode (Be the algorithm, Predict, Beat). The mode is also the share-link mode. Beat is hidden for merge and heap sort. "Copy challenge link" builds the URL, tries the clipboard, and always shows the link in a read-only box. Escape closes the sheet.
-9. **Challenge:** opens a validated `#algo=...&order=...&mode=...&values=...` link. Unsupported algorithm and mode pairs show an alert. "Back to map" clears the hash.
+8. **Practice:** a one-line summary of the setup with Edit setup and New puzzle. The setup sheet picks algorithm (sorting or searching), order (sorting) or target (`First box`, `Middle box`, `Last box`, `Missing` for searching), starting shape (restricted to sorted shapes for `binary-search`), box count and mode (Be the algorithm, Predict, Beat). The mode is also the share-link mode. Beat is hidden for merge sort, heap sort, and searching. "Copy challenge link" builds the URL, tries the clipboard, and always shows the link in a read-only box. Escape closes the sheet.
+9. **Challenge:** opens a validated `#algo=...&order=...&mode=...&values=...` (plus optional `&target=...`) link. Unsupported algorithm/mode pairs or unsorted `binary-search` links show an alert. "Back to map" clears the hash.
 10. **About:** six animated mini sorts (static finished state when "reduce motion" is on), complexity chips, explanation text, a scaling line chart (linear or log), and a shape bar chart. Each chart has an accessible data table.
 
 Language tabs (TypeScript, Python, Java) sit in the code panel header. Arrow keys, Home and End switch tabs.
@@ -65,8 +65,8 @@ Language tabs (TypeScript, Python, Java) sit in the code panel header. Arrow key
 - Code highlighting: **plain text lines** (no Shiki or Prism).
 - Validation: Zod 4. Testing: Vitest 5 and React Testing Library (jsdom).
 - CI: GitHub Actions (format, lint, build, test, weekly run) and a separate `npm audit` job. Dependabot is configured for npm and GitHub Actions.
-- Hosting: Vercel.
-- Not yet added: `eslint-plugin-security`, CSP header.
+- Hosting: Vercel (with CSP and security headers in `vercel.json`).
+- Not yet added: `eslint-plugin-security`.
 
 ## 5. Architecture
 
@@ -77,13 +77,15 @@ View helpers in `game/views/`:
 - `boardView.ts`: board state for Play and Arcade (the pair about to be answered is highlighted). Applies swaps and writes.
 - `watchView.ts`: board state, caption and counters (comparisons, swaps, writes) for Watch, Race, Predict and MiniSort. Shows the step just done.
 - `prompt.ts`: title, question and buttons by compare style (`swap`, `smallest`, `merge`, `partition`, `heap`), plus `getFallbackHint`.
-- `tutor.ts`, `flash.ts`: code-line feedback after answers.
+- `searchView.ts`: board and watch views for `SearchStep[]` (`discarded`, `found`, `comparing`, comparison and crossed-out counts).
+- `searchPrompt.ts`: Be the algorithm prompts for searching (`Found` / `Move on` for linear search; `Go left` / `Found` / `Go right` for binary search).
+- `tutor.ts`, `flash.ts`: code-line feedback after answers (including searching `found`, `discard`, `discardLeft`, `discardRight`).
 - `stackView.ts`: the call stack to show for a step. Empty before the first step of a recursive sort, `undefined` (panel hidden) for other sorts.
 - `zones.ts`: quick sort only. Which side of the pivot each box is on so far. `undefined` for other sorts.
 
 Hooks are split in two:
 
-- `hooks/game/`: `useGame`, `usePredictGame`, `useBeatGame`, `useRaceGame`, `useArcadeGame`, `useGameSounds`, `useFlashAnchor`.
+- `hooks/game/`: `useGame`, `usePredictGame`, `useBeatGame`, `useRaceGame`, `useArcadeGame`, `useSearchGame`, `useSearchPredictGame`, `useGameSounds`, `useFlashAnchor`.
 - `hooks/common/`: `usePlayback`, `useProgress`, `useBadgeToast`, `useLanguage`, `useListing`, `keyboard.ts`.
 
 Settings stores (`sound.ts`, `music.ts`, `language.ts`) share one pattern: a module-level value read once from `localStorage` (guarded), a setter that saves and notifies listeners, and a `subscribe` function for `useSyncExternalStore`.
@@ -100,9 +102,9 @@ src/
     searching/  linear, binary, types.ts (+ tests)
     searchRegistry.ts (searching algorithms + explanations)
   audio/        sound.ts (setting), tone.ts (effects), music.ts (setting + loop)
-  code/         listing.ts, language.ts, one TS listing per sort
-    python/     the 6 Python listings
-    java/       the 6 Java listings
+  code/         listing.ts, language.ts, TS listings (6 sorts + 2 searches)
+    python/     Python listings (6 sorts + 2 searches)
+    java/       Java listings (6 sorts + 2 searches)
   components/
     about/      BarChart, LineChart, Legend, DataTable, MiniSort,
                 ScalingSection, palette
@@ -118,12 +120,15 @@ src/
                 (cross-screen tests)
   game/
     core/       types, scoring, presets, stats, perfectRun (+ tests)
-    modes/      beTheAlgorithm, predict, beatTheAlgorithm, race, arcade (+ tests)
-    views/      boardView, watchView, prompt, tutor, flash, stackView, zones (+ tests)
+    modes/      beTheAlgorithm, predict, beatTheAlgorithm, race, arcade,
+                searchPlay, searchPredict (+ tests)
+    views/      boardView, watchView, searchView, prompt, searchPrompt,
+                tutor, flash, stackView, zones (+ tests)
                 algorithmGames.test.ts (cross-mode, stays in game/)
   hooks/
     game/       useGame, usePredictGame, useBeatGame, useRaceGame,
-                useArcadeGame, useGameSounds, useFlashAnchor
+                useArcadeGame, useSearchGame, useSearchPredictGame,
+                useGameSounds, useFlashAnchor
     common/     usePlayback, useProgress, useBadgeToast, useLanguage,
                 useListing, keyboard (+ tests)
   levels/       levels.ts, types.ts, progress.ts, badges.ts
@@ -132,7 +137,7 @@ src/
   App.tsx, main.tsx, index.css
 ```
 
-Other files: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `public/favicon.svg`, `docs/`.
+Other files: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `vercel.json`, `public/favicon.svg`, `docs/`.
 
 ## 7. Data Model
 
@@ -231,31 +236,31 @@ type Rng = () => number // injectable randomness for tests
 - **Beat:** free swaps of any two boxes, stars by extra swaps over the algorithm. Not for merge or heap sort. Lives are not used.
 - **Race:** one guess (keys `1` to `3`). Right = 3 stars, wrong = 1 star. Operations = comparisons + swaps + writes. Levels never tie. Both sides run on one clock counted in operations.
 - **Arcade:** all six sorts, sizes 3 to 8 (growing every two rounds), harder presets later, descending order from round 3, round bonus of 10 x round, lives, score and streak carry over. No hints. The best score is saved when the run ends.
-- **Levels (21):** 12 Be the algorithm (3 bubble, 3 insertion, 3 selection, 1 merge, 1 quick, 1 heap), 3 Predict, 3 Beat, 3 Race, in one chain. A level opens when the one before it has at least 1 star.
-- **Badges:** First Win, Perfect Run, All Sorts Complete, Mind Reader, Race Winner, Arcade Hero (100 points), Full Marks. A toast appears when a new one is earned.
+- **Levels (27):** 12 sorting Be the algorithm (3 bubble, 3 insertion, 3 selection, 1 merge, 1 quick, 1 heap), 3 sorting Predict, 3 Beat, 3 sorting Race, 2 Linear Search, 2 Binary Search, 1 Search Predict, and 1 Search Race, in one chain. A level opens when the one before it has at least 1 star.
+- **Badges:** First Win, Perfect Run, All Sorts Complete (sorting Be the algorithm levels), Mind Reader, Race Winner, Search Explorer (all searching levels), Arcade Hero (100 points), Full Marks. A toast appears when a new one is earned.
 - **Presets** (Practice and Arcade): random, nearly sorted (exactly one inversion), reversed, duplicates, already sorted.
-- **Keyboard:** `S` / `K`, `N` / `K`, `L` / `R`, `M` / `K` (from each prompt option's shortcut), `1` to `3` (Predict, Race), `H` (hint). Watch: `Space` plays or pauses, arrow keys step (ignored while a language tab has focus). Shortcuts are ignored while typing and with Ctrl, Meta or Alt held.
+- **Keyboard:** `S` / `K`, `N` / `K`, `L` / `R`, `M` / `K`, `F` / `N` (from each prompt option's shortcut), `1` to `3` (Predict, Race), `H` (hint). Watch: `Space` plays or pauses, arrow keys step (ignored while a language tab has focus). Shortcuts are ignored while typing and with Ctrl, Meta or Alt held.
 - **Accessibility:** skip link, labelled boxes ("Box 2: 3, comparing"), labelled stats, live feedback, step log is not a live region, Watch caption is quiet while auto-playing, animations respect "reduce motion".
 
 ## 9. Roadmap and Phases
 
-| Phase   | Name                                                           | Status                                                                              |
-| ------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 0 to 4  | Setup, algorithm layer, board, engine, first playable          | Done                                                                                |
-| 5       | Playback and Watch                                             | Done                                                                                |
-| 6       | Code panel, split layout                                       | Done                                                                                |
-| 7       | More sorts, presets, asc/desc                                  | Done                                                                                |
-| 8       | Levels and stars                                               | Done                                                                                |
-| 9 to 11 | Predict, Beat, Race                                            | Done                                                                                |
-| 12      | Arcade                                                         | Done                                                                                |
-| 13      | Polish (sound, music, badges, share links, flash, a11y, tutor) | Done                                                                                |
-| 14      | Learning extras (About panel, step log, About screen)          | Done                                                                                |
-| 15      | More languages (Python, Java)                                  | Done                                                                                |
-| 15b     | Restructure and cleanup                                        | Done                                                                                |
-| 16      | Merge, quick, heap, call-stack panel, Be the algorithm for all | Done                                                                                |
-| 17      | Searching (linear, binary)                                     | In progress: algorithm layer done. Listings, views, screens, levels to do           |
-| 18      | Pathfinding                                                    | To do                                                                               |
-| 19      | Release                                                        | Partly done: README, Vercel deploy, CI audit and Dependabot done. GIF and CSP to do |
+| Phase   | Name                                                           | Status                                                                                   |
+| ------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 0 to 4  | Setup, algorithm layer, board, engine, first playable          | Done                                                                                     |
+| 5       | Playback and Watch                                             | Done                                                                                     |
+| 6       | Code panel, split layout                                       | Done                                                                                     |
+| 7       | More sorts, presets, asc/desc                                  | Done                                                                                     |
+| 8       | Levels and stars                                               | Done                                                                                     |
+| 9 to 11 | Predict, Beat, Race                                            | Done                                                                                     |
+| 12      | Arcade                                                         | Done                                                                                     |
+| 13      | Polish (sound, music, badges, share links, flash, a11y, tutor) | Done                                                                                     |
+| 14      | Learning extras (About panel, step log, About screen)          | Done                                                                                     |
+| 15      | More languages (Python, Java)                                  | Done                                                                                     |
+| 15b     | Restructure and cleanup                                        | Done                                                                                     |
+| 16      | Merge, quick, heap, call-stack panel, Be the algorithm for all | Done                                                                                     |
+| 17      | Searching (linear, binary)                                     | Done                                                                                     |
+| 18      | Pathfinding                                                    | To do                                                                                    |
+| 19      | Release                                                        | Partly done: README, Vercel deploy, CSP headers, CI audit and Dependabot done. GIF to do |
 
 Playable milestone: Phase 4. Game complete: Phase 11. All sorting content: Phase 16.
 
@@ -272,8 +277,8 @@ None. `localStorage` keys, all read inside `try/catch` and validated:
 
 ## 11. Security and Robustness (status)
 
-Done: Zod on box values (share links), progress and share hash (also length-capped). No `eval` or `dangerouslySetInnerHTML`. Guarded `localStorage`. Guarded Web Audio. Reducers ignore moves after the game ends. `npm audit` in CI and Dependabot.
-To do: `eslint-plugin-security`, CSP on the host.
+Done: Zod on box values (share links), progress and share hash (also length-capped). No `eval` or `dangerouslySetInnerHTML`. Guarded `localStorage`. Guarded Web Audio. Reducers ignore moves after the game ends. `npm audit` in CI and Dependabot. CSP and security headers in `vercel.json`.
+To do: `eslint-plugin-security`.
 
 ## 12. Testing Strategy
 
@@ -315,7 +320,6 @@ To do: `eslint-plugin-security`, CSP on the host.
 ## 15. Open Questions and Risks
 
 - **Resolved:** scoring defaults, hint cost, predict distractors, race metric, predict scoring, duplicate explanation text, `BoxEditor`, duplicated test helpers, Be the algorithm for merge, quick and heap, `getBoardView` applying `write`, op counters for large charts.
-- **Searching generalization (Phase 17):** the Data Model, Practice setup, share schema, `LevelDef` (`algorithmId` is looked up with `getSortingAlgorithm`), `ArcadeScreen` and `BoxState` all assume sorting. Decide what to generalize before coding.
 - **Step volume for pathfinding,** and two boards on phones.
 - **Python selection listing uses `min` as a variable name** (shadows a built-in). Cosmetic.
 - **`badges` array in saved progress is unused.** Kept for compatibility. It can be removed with a progress version bump (`v2`).
